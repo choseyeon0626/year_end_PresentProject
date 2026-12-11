@@ -1,0 +1,182 @@
+/* =========================================================================
+   2026 YEPP · css/common.css
+   담당: C (구조·통합)
+   기본 초기화 · 레이어 공통 배치 · 이미지 레이어 · 플레이스홀더 · 접근성
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   공통 변수
+   ------------------------------------------------------------------------- */
+:root {
+  /* 기준 해상도 (js/config.js 의 stage 값으로 덮어씀) */
+  --stage-w: 1920;
+  --stage-h: 1080;
+
+  /* 장면 바깥 여백(레터박스) — 중립 배경 */
+  --letterbox-bg: #1c1c1c;
+
+  /* 리소스가 없을 때의 회색 플레이스홀더 (실제 이미지가 들어오면 보이지 않음) */
+  --ph-fill-1: #5e5e5e; /* 장면 전체 배경 */
+  --ph-fill-2: #7c7c7c; /* 오브젝트 · 패널 */
+  --ph-fill-3: #9c9c9c; /* 문 */
+  --ph-fill-4: #3e3e3e; /* 문 뒤 공간 */
+  --ph-fill-active: #cfcfcf; /* 버튼 활성 상태 (button-active 이미지가 없을 때) */
+  --ph-line: rgba(255, 255, 255, 0.28);
+
+  /* 이미지가 레이어 상자를 채우는 방식 (상자와 같은 비율로 내보내면 잘림 없음) */
+  --media-fit: cover;
+
+  /* 키보드 포커스 표시 */
+  --focus-ring: #ffffff;
+  --focus-ring-shadow: rgba(0, 0, 0, 0.6);
+}
+
+/* 레이어 좌표 변수 — 상속되지 않도록 등록 (중첩 레이어가 부모 좌표를 물려받지 않게) */
+@property --layer-x { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --layer-y { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --layer-w { syntax: '<number>'; inherits: false; initial-value: 100; }
+@property --layer-h { syntax: '<number>'; inherits: false; initial-value: 100; }
+
+/* -------------------------------------------------------------------------
+   기본 초기화
+   ------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--letterbox-bg);
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+img,
+video {
+  display: block;
+  max-width: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* -------------------------------------------------------------------------
+   레이어 공통 — 모든 레이어는 장면 상자 기준 % 좌표로 배치
+   좌표는 js/config.js → JS 가 --layer-x/y/w/h 로 넣어 줌
+   ------------------------------------------------------------------------- */
+.layer {
+  position: absolute;
+  left: calc(var(--layer-x, 0) * 1%);
+  top: calc(var(--layer-y, 0) * 1%);
+  width: calc(var(--layer-w, 100) * 1%);
+  height: calc(var(--layer-h, 100) * 1%);
+}
+
+/* 비어 있는 레이어 자리(L02, L03, 전환 레이어 등): 클릭을 막지 않음 */
+.layer-slot {
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------
+   이미지 · 영상 레이어 (.media)
+   상태 클래스는 common.js bindMedia() 가 붙임: is-loaded / is-fallback / is-missing
+   ------------------------------------------------------------------------- */
+.media {
+  pointer-events: none;
+}
+
+.media > img,
+.media > video {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--media-fit);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* 로딩 전에는 깨진 이미지 아이콘이 보이지 않도록 */
+.media:not(.is-loaded):not(.is-fallback) > img {
+  visibility: hidden;
+}
+
+/* 리소스 없음 → 중립 회색 플레이스홀더 */
+.media.is-missing {
+  background-color: var(--ph-fill, var(--ph-fill-2));
+  box-shadow: inset 0 0 0 1px var(--ph-line);
+}
+
+.media.is-missing > img,
+.media.is-missing > video {
+  visibility: hidden;
+}
+
+/* -------------------------------------------------------------------------
+   클릭 영역 (투명 버튼)
+   ------------------------------------------------------------------------- */
+.hotspot {
+  background: transparent;
+  cursor: pointer;
+}
+
+.hotspot:disabled {
+  cursor: default;
+}
+
+/* -------------------------------------------------------------------------
+   접근성
+   ------------------------------------------------------------------------- */
+button:focus {
+  outline: none;
+}
+
+/* 키보드 사용 시에만 표시되는 포커스 링 (마우스 클릭 시에는 보이지 않음) */
+button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--focus-ring-shadow);
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 초기화 시 전환 효과를 잠시 끄는 용도 (common.js withoutTransition) */
+.no-transition,
+.no-transition * {
+  transition: none !important;
+}
