@@ -1,34 +1,160 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <title>우리 팀 최종 프로젝트 허브</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 YEPP</title>
+  <!--
+    2026 YEPP 통합 메인 허브 — 구조 · 인터랙션 검증용 프로토타입
+
+    - Scene 01~05 는 이 파일 하나 안에서 장면 상태만 바꿔 전환합니다. (페이지 이동 없음)
+    - Scene 06 에서만 개별 웹사이트로 일반 링크 이동을 합니다. (iframe 사용 안 함)
+    - 좌표 · 리소스 경로 · 애니메이션 값은 js/config.js, 층별 링크는 js/projects.js 에서 수정합니다.
+    - 모든 레이어는 같은 장면 상자(.stage) 기준 position: absolute 로 배치됩니다.
+
+    담당: 파일 전체 구조 C / Scene 01·03 블록 A / Scene 04 블록 B
+  -->
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/intro.css">
+  <link rel="stylesheet" href="css/elevator.css">
 </head>
 <body>
-    <div class="hub-container">
-        <header>
-            <h1>🚀 연말 팀 프로젝트 허브</h1>
-            <p>각 팀원의 개성 있는 웹사이트 공간으로 이동해보세요.</p>
-        </header>
-        
-        <main class="card-grid">
-            <!-- 팀원 A 파트 (나중에 site-a 폴더 생성) -->
-            <div class="card">
-                <h2>팀원 A 파트</h2>
-                <p>팀원 A의 웹사이트 페이지입니다.</p>
-                <a href="./site-a/index.html" class="btn">보러 가기 ↗</a>
-            </div>
+  <main id="app" class="app">
+    <div class="stage" id="stage">
 
-            <!-- 팀원 B 파트 (나중에 site-b 폴더 생성) -->
-            <div class="card">
-                <h2>팀원 B 파트</h2>
-                <p>팀원 B의 웹사이트 페이지입니다.</p>
-                <a href="./site-b/index.html" class="btn">보러 가기 ↗</a>
-            </div>
-            
-            <!-- 팀원이 더 있다면 카드만 복사해서 아래에 추가하면 됩니다! -->
-        </main>
+      <!-- =============================================================
+           Scene 01 · 인트로 영상  (담당 A — intro.css / intro.js)
+           Scene 02 · 공간 진입 전환은 이 장면 전체에 적용됩니다.
+           ============================================================= -->
+      <section class="scene intro-scene" id="scene-intro" data-scene="intro" aria-label="인트로">
+        <!-- L01 배경 영상 -->
+        <div class="layer media intro-video-layer"
+             data-layer="L01 인트로 영상"
+             data-rect="intro.video"
+             data-asset="intro.video"
+             data-poster-asset="intro.poster">
+          <video class="intro-video" autoplay muted loop playsinline preload="auto"
+                 disablepictureinpicture disableremoteplayback
+                 tabindex="-1" aria-hidden="true"></video>
+          <img class="intro-poster" data-media-fallback alt="" draggable="false" hidden>
+        </div>
+        <!-- L02 공간 · 오브젝트 이미지 (필요 시 추가) -->
+        <div class="layer layer-slot" data-layer="L02 오브젝트 이미지"></div>
+        <!-- L03 움직이는 이미지 요소 (필요 시 추가) -->
+        <div class="layer layer-slot" data-layer="L03 움직이는 요소"></div>
+        <!-- L04 클릭 영역: 화면 전체 -->
+        <button class="layer hotspot intro-hit" type="button"
+                data-layer="L04 클릭 영역 (화면 전체)"
+                data-rect="intro.hit"
+                data-debug-pos="bottom"
+                aria-label="화면을 눌러 입장하기"></button>
+        <!-- L05 화면 전환 효과 (전환 전용 영상 · 이미지 자리) -->
+        <div class="layer layer-slot scene-transition" data-layer="L05 화면 전환 효과"></div>
+      </section>
+
+      <!-- =============================================================
+           Scene 03 · 엘리베이터 외부  (담당 A — intro.css / intro.js)
+           ============================================================= -->
+      <section class="scene exterior-scene" id="scene-exterior" data-scene="exterior" aria-label="엘리베이터 외부">
+        <!-- L01 외부 배경 이미지 -->
+        <div class="layer media exterior-bg"
+             data-layer="L01 외부 배경"
+             data-rect="exterior.background"
+             data-asset="exterior.background"
+             data-debug-ph="top">
+          <img alt="" draggable="false">
+        </div>
+        <!-- L02 공간 · 오브젝트 이미지 (필요 시 추가) -->
+        <div class="layer layer-slot" data-layer="L02 공간 · 오브젝트 이미지"></div>
+        <!-- L03 움직이는 이미지 요소 (필요 시 추가) -->
+        <div class="layer layer-slot" data-layer="L03 움직이는 요소"></div>
+        <!-- L04 엘리베이터 클릭 영역 -->
+        <button class="layer hotspot exterior-hotspot" type="button"
+                data-layer="L04 엘리베이터 클릭 영역"
+                data-rect="exterior.hotspot"
+                aria-label="엘리베이터 타기"></button>
+        <!-- L05 전환 오버레이 (탑승 애니메이션 자리) -->
+        <div class="layer layer-slot scene-transition" data-layer="L05 전환 오버레이"></div>
+      </section>
+
+      <!-- =============================================================
+           Scene 04 · 엘리베이터 내부 + Scene 05 · 문 열림
+           (담당 B — elevator.css / elevator.js)
+           ============================================================= -->
+      <section class="scene elevator-scene" id="scene-interior" data-scene="interior" aria-label="엘리베이터 내부">
+        <!-- L01 내부 전체 배경 -->
+        <div class="layer media elevator-bg"
+             data-layer="L01 내부 전체 배경"
+             data-rect="interior.background"
+             data-asset="interior.background"
+             data-debug-ph="top">
+          <img alt="" draggable="false">
+        </div>
+
+        <!-- 중앙 문 영역 (overflow: hidden) — L02~L04 는 이 영역 기준 좌표 -->
+        <div class="layer door-area"
+             data-layer="문 영역 (overflow: hidden)"
+             data-rect="interior.door"
+             data-debug-pos="bottom">
+          <!-- L02 문 뒤 공간 (층별 preview 가 있으면 교체) -->
+          <div class="layer media door-behind"
+               data-layer="L02 문 뒤 공간"
+               data-rect="interior.behindDoor"
+               data-asset="interior.behindDoor">
+            <img alt="" draggable="false">
+          </div>
+          <!-- L03 왼쪽 문 -->
+          <div class="layer media door-leaf door-leaf--left"
+               data-layer="L03 왼쪽 문"
+               data-rect="interior.doorLeft"
+               data-asset="interior.doorLeft">
+            <img alt="" draggable="false">
+          </div>
+          <!-- L04 오른쪽 문 -->
+          <div class="layer media door-leaf door-leaf--right"
+               data-layer="L04 오른쪽 문"
+               data-rect="interior.doorRight"
+               data-asset="interior.doorRight">
+            <img alt="" draggable="false">
+          </div>
+        </div>
+
+        <!-- L05 버튼 패널 이미지 -->
+        <div class="layer media elevator-panel"
+             data-layer="L05 버튼 패널"
+             data-rect="interior.panel"
+             data-asset="interior.panel"
+             data-debug-pos="above"
+             data-debug-ph="none">
+          <img alt="" draggable="false">
+        </div>
+
+        <!-- L06 층수 버튼 클릭 영역 — 버튼 17개는 elevator.js 가 projects.js 데이터로 생성 -->
+        <div class="layer floor-hits"
+             data-layer="L06 층수 버튼 클릭 영역"
+             data-debug-pos="below"
+             role="group" aria-label="층 선택"></div>
+
+        <!-- L07 버튼 활성화 효과 — button-default / button-active 이미지 (클릭 통과) -->
+        <div class="layer floor-lights" data-layer="L07 버튼 활성화 효과" data-debug-pos="none" aria-hidden="true"></div>
+
+        <!-- L08 화면 전환 효과 -->
+        <div class="layer layer-slot scene-transition" data-layer="L08 화면 전환 효과"></div>
+      </section>
+
     </div>
+  </main>
+
+  <!-- 스크린리더 안내용 (화면에는 보이지 않음) -->
+  <p id="live-region" class="sr-only" aria-live="polite"></p>
+
+  <!-- 순서 유지: 설정 → 데이터 → 공통 → 장면(A, B) → 통합 -->
+  <script src="js/config.js" defer></script>
+  <script src="js/projects.js" defer></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/intro.js" defer></script>
+  <script src="js/elevator.js" defer></script>
+  <script src="js/main.js" defer></script>
 </body>
 </html>
