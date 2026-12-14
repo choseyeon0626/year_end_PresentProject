@@ -76,7 +76,7 @@
   /* =======================================================================
      2. 레이어 좌표 · 리소스 연결
      data-rect="interior.door"   → CONFIG.layout.interior.door
-     data-asset="interior.panel" → CONFIG.assets.interior.panel
+     data-asset="interior.doorLeft" → CONFIG.assets.interior.doorLeft
      ======================================================================= */
   function bindLayout() {
     utils.qsa('[data-rect]').forEach((el) => {
@@ -327,6 +327,15 @@
     collectPaths(CONFIG.assets, 'assets', []).forEach(([name, path]) => {
       if (!utils.isRelativePath(path)) issues.push(`config.js ${name}: 상대 경로여야 합니다 (${path}).`);
     });
+    // 사진 속 버튼 좌표 ↔ 프로젝트 층 대조
+    const rects = (CONFIG.floorButtons && CONFIG.floorButtons.rects) || {};
+    const projectFloors = new Set((typeof PROJECTS !== 'undefined' && Array.isArray(PROJECTS) ? PROJECTS : []).map((p) => p.floor));
+    projectFloors.forEach((floor) => {
+      if (!rects[floor]) issues.push(`${floor}층: 사진 속 버튼 좌표(floorButtons.rects)가 없어 버튼을 만들지 않았습니다.`);
+    });
+    Object.keys(rects).forEach((key) => {
+      if (!projectFloors.has(Number(key))) issues.push(`${key}층: 사진에는 버튼이 있지만 projects.js 에 프로젝트가 없어 클릭 영역을 만들지 않았습니다.`);
+    });
     issues.forEach((msg) => console.warn(`[YEPP] ${msg}`));
     state.issues = issues;
   }
@@ -356,6 +365,7 @@
       events.on('mediastate', ({ el }) => {
         this.label(el);
         this.renderLayers();
+        this.renderSource();
       });
       events.on('buttonimages', () => this.renderLayers());
       events.on('transitionstart', ({ name }) => {
@@ -420,6 +430,7 @@
             <dt>문 열림 종료</dt><dd data-debug="door">—</dd>
             <dt>클릭 영역</dt><dd data-debug="hover">클릭 영역에 마우스를 올리면 좌표 표시</dd>
             <dt>장면 상자</dt><dd data-debug="stage"></dd>
+            <dt>원본 해상도</dt><dd data-debug="source">—</dd>
             <dt>동작 줄이기</dt><dd data-debug="motion"></dd>
           </dl>
           <ul class="debug-hud__layers" data-debug="layers"></ul>
@@ -459,7 +470,7 @@
 
       if (state.issues.length) {
         this.f.issues.hidden = false;
-        this.f.issues.textContent = `설정 경고 ${state.issues.length}건 — 콘솔 확인`;
+        this.f.issues.textContent = `설정 경고 ${state.issues.length}건 — ${state.issues.slice(0, 3).join(' / ')}${state.issues.length > 3 ? ' … (콘솔 확인)' : ''}`;
       }
 
       hud.addEventListener('click', (e) => {
@@ -506,10 +517,11 @@
         const configured = el.dataset.asset ? utils.getPath(CONFIG.assets, el.dataset.asset) : '';
         const shown = el.dataset.mediaSrc;
         const file = (path) => String(path).split('/').pop();
-        lines.push(configured ? file(configured) : '(경로 미지정)');
+        const size = this.naturalSize(el);
+        lines.push(configured ? `${file(configured)}${size ? ` · 원본 ${size.w}×${size.h}` : ''}` : '(경로 미지정)');
         if (shown && shown !== configured) lines.push(`→ 표시 중: ${file(shown)}`);
       }
-      if (el.matches('.hotspot, .door-area, .floor-hits') && el.dataset.rectText) {
+      if (el.matches('.hotspot, .door-area, .analysis-area') && el.dataset.rectText) {
         lines.push(`${el.dataset.rectText} (%)`);
       }
       el.dataset.debugLabel = lines.join('\n');
@@ -538,17 +550,59 @@
       const box = stage.getBoundingClientRect();
       const s = CONFIG.stage;
       this.f.stage.textContent = `기준 ${s.width}×${s.height} · ${root.dataset.stageFit} · 현재 ${Math.round(box.width)}×${Math.round(box.height)}px`;
+      this.renderSource(box);
+    },
+
+    /** 이미지 · 영상 원본 크기 (불러오기 전이면 null) */
+    naturalSize(el) {
+      const media = el && utils.qs('img:not([hidden]), video:not([hidden])', el);
+      if (!media || el.dataset.mediaState === 'missing') return null;
+      const w = media.naturalWidth || media.videoWidth;
+      const h = media.naturalHeight || media.videoHeight;
+      return w && h ? { w, h } : null;
+    },
+
+    /** 현재 장면의 기준 이미지(배경) — 원본 크기 · 실제 표시 크기 · 배율 · 비율 일치 여부 */
+    sceneSource() {
+      const sceneEl = sceneEls[state.scene];
+      if (!sceneEl) return null;
+      const el = utils.qs('.media[data-rect$=".background"], .media[data-rect$=".video"]', sceneEl);
+      const size = this.naturalSize(el);
+      if (!size) return null;
+      return { el, file: (el.dataset.mediaSrc || '').split('/').pop(), ...size };
+    },
+
+    renderSource(box) {
+      if (!this.f.source) return;
+      const src = this.sceneSource();
+      if (!src) {
+        this.f.source.textContent = '이 장면의 기준 이미지 없음 (플레이스홀더)';
+        return;
+      }
+      const stageBox = box || utils.qs('#stage').getBoundingClientRect();
+      const s = CONFIG.stage;
+      const diff = Math.abs(src.w / src.h - s.width / s.height) / (s.width / s.height);
+      this.f.source.textContent =
+        `${src.file} ${src.w}×${src.h} → 표시 ${Math.round(stageBox.width)}×${Math.round(stageBox.height)}px (×${(stageBox.width / src.w).toFixed(2)})` +
+        (diff > 0.005 ? ` · ⚠ 장면 비율(${s.width}:${s.height})과 다름 → config.stage 수정 필요` : ' · 비율 일치');
     },
 
     layerStatus(el) {
       if (el.classList.contains('layer-slot')) return '빈 자리';
-      if (el.classList.contains('media')) return MEDIA_STATUS[el.dataset.mediaState || 'pending'] || '';
-      if (el.classList.contains('floor-hits')) return `버튼 ${el.children.length}개`;
+      if (el.classList.contains('media')) {
+        const size = this.naturalSize(el);
+        return `${MEDIA_STATUS[el.dataset.mediaState || 'pending'] || ''}${size ? ` · ${size.w}×${size.h}` : ''}`;
+      }
+      if (el.classList.contains('floor-hits')) {
+        const total = Object.keys((CONFIG.floorButtons && CONFIG.floorButtons.rects) || {}).length;
+        return `버튼 ${el.children.length}개 (사진 속 버튼 ${total}개)`;
+      }
       if (el.classList.contains('floor-lights')) {
-        const d = el.classList.contains('has-default-image') ? '있음' : '없음';
-        const a = el.classList.contains('has-active-image') ? '있음' : '없음 → 회색 표시';
+        const d = CONFIG.assets.interior.buttonDefault ? (el.classList.contains('has-default-image') ? '있음' : '없음') : '표시 안 함';
+        const a = el.classList.contains('has-active-image') ? '있음' : '없음 → 개발 모드에서만 회색';
         return `default ${d} · active ${a}`;
       }
+      if (el.classList.contains('analysis-area')) return `분석 영역 · ${el.dataset.rectText || ''}`;
       return el.dataset.rectText || '';
     },
 
@@ -576,9 +630,20 @@
     hover(e) {
       const target = e.target && e.target.closest ? e.target.closest('.hotspot, .floor-hit') : null;
       if (!target || !this.f.hover) return;
-      this.f.hover.textContent = target.classList.contains('floor-hit')
-        ? `${target.dataset.floor}층 버튼 · ${target.dataset.rectText} (버튼 영역 기준 %)`
-        : `${target.dataset.layer} · ${target.dataset.rectText} (장면 기준 %)`;
+      // 원본 이미지 픽셀로도 표시 (사진에서 직접 측정한 값과 비교용)
+      const src = this.sceneSource();
+      const r = ['x', 'y', 'w', 'h'].map((k) => parseFloat(getComputedStyle(target).getPropertyValue(`--layer-${k}`)));
+      const px = src && r.every((v) => !Number.isNaN(v))
+        ? ` · 원본 ${src.file} 기준 x ${(r[0] / 100 * src.w).toFixed(1)} y ${(r[1] / 100 * src.h).toFixed(1)} · ${(r[2] / 100 * src.w).toFixed(1)}×${(r[3] / 100 * src.h).toFixed(1)}px`
+        : '';
+      if (target.classList.contains('floor-hit')) {
+        const project = (PROJECTS || []).find((p) => String(p.floor) === target.dataset.floor);
+        this.f.hover.textContent = `${target.dataset.floor}층 버튼 · ${target.dataset.rectText} (장면 기준 %)${px}`;
+        // 층을 고르기 전에는 마우스를 올린 층의 연결 예정 경로를 보여 줌
+        if (project && !state.locked) this.f.path.textContent = `${project.path}${project.confirmed ? '' : '  [임시 경로]'}  (마우스 위치)`;
+      } else {
+        this.f.hover.textContent = `${target.dataset.layer} · ${target.dataset.rectText} (장면 기준 %)${px}`;
+      }
     },
 
     showHold(project) {
