@@ -2,7 +2,7 @@
    2026 YEPP · js/main.js
    담당: C (구조·통합)
 
-   - 전체 장면 상태 관리 (intro / exterior / interior)
+   - 전체 장면 상태 관리 (intro / interior)
    - 장면 전환 제어 · 클릭 잠금
    - 초기 화면 결정 (?scene=interior 이면 인트로 생략)
    - 프로젝트 페이지 이동 · 메인 복귀 / 뒤로 가기 처리
@@ -19,7 +19,6 @@
 
   const SCENE_NAMES = {
     intro: 'Scene 01 · 인트로',
-    exterior: 'Scene 03 · 엘리베이터 외부',
     interior: 'Scene 04 · 엘리베이터 내부',
   };
 
@@ -140,9 +139,9 @@
 
   /**
    * 다른 장면으로 이동합니다.
-   * @param {string} toId                 'intro' | 'exterior' | 'interior'
+   * @param {string} toId                 'intro' | 'interior'
    * @param {{transition?: string, options?: object}} [options]
-   *        transition: 등록된 전환 이름 ('cut' | 'fade' | 'entrance' | 'board' …)
+   *        transition: 등록된 전환 이름 ('cut' | 'fade' | 'entrance' …)
    * @returns {Promise<boolean>} 실제로 이동했으면 true
    */
   async function goTo(toId, options) {
@@ -371,7 +370,6 @@
       events.on('transitionstart', ({ name }) => {
         this.phase = {
           entrance: 'Scene 02 · 공간 진입 전환 중',
-          board: 'Scene 03 → 04 · 탑승 전환 중',
         }[name] || `전환 중 (${name})`;
         this.render();
       });
@@ -391,8 +389,22 @@
         this.render();
       });
       events.on('doorsopened', ({ endedBy }) => {
-        this.phase = 'Scene 05 · 문 열림 완료';
-        this.f.door.textContent = (endedBy || []).map((how) => DOOR_END[how] || how).join(' / ');
+        this.f.door.textContent = `문: ${(endedBy || []).map((how) => DOOR_END[how] || how).join(' / ')}`;
+        this.render();
+      });
+      events.on('divestart', () => {
+        this.phase = 'Scene 05 · 문 안으로 빨려 들어가는 중';
+        this.render();
+      });
+      events.on('diveend', ({ endedBy }) => {
+        this.phase = 'Scene 05 · 진입 완료';
+        this.f.door.textContent = `${this.f.door.textContent} · 진입: ${DOOR_END[endedBy] || endedBy}`;
+        this.render();
+      });
+      events.on('divepreview', ({ on }) => {
+        const btn = utils.qs('[data-debug-action="dive-preview"]', this.el);
+        if (btn) btn.setAttribute('aria-pressed', String(on));
+        this.phase = on ? '확대 끝 화면 미리보기 (블러 · 페이드 제외)' : null;
         this.render();
       });
       events.on('navigate', ({ project, held }) => {
@@ -427,7 +439,8 @@
             <dt>상태</dt><dd data-debug="status"></dd>
             <dt>선택 층</dt><dd data-debug="floor">—</dd>
             <dt>연결 경로</dt><dd data-debug="path">—</dd>
-            <dt>문 열림 종료</dt><dd data-debug="door">—</dd>
+            <dt>전환 종료</dt><dd data-debug="door">—</dd>
+            <dt>확대 중심</dt><dd data-debug="dive">—</dd>
             <dt>클릭 영역</dt><dd data-debug="hover">클릭 영역에 마우스를 올리면 좌표 표시</dd>
             <dt>장면 상자</dt><dd data-debug="stage"></dd>
             <dt>원본 해상도</dt><dd data-debug="source">—</dd>
@@ -436,14 +449,14 @@
           <ul class="debug-hud__layers" data-debug="layers"></ul>
           <div class="debug-hud__actions">
             <button type="button" data-debug-goto="intro">01 인트로</button>
-            <button type="button" data-debug-goto="exterior">03 외부</button>
             <button type="button" data-debug-goto="interior">04 내부</button>
             <button type="button" data-debug-action="reset">현재 장면 초기화</button>
+            <button type="button" data-debug-action="dive-preview" aria-pressed="false">확대 끝 화면</button>
             <button type="button" data-debug-action="labels">라벨</button>
             <button type="button" data-debug-action="motion">동작 줄이기 전환</button>
           </div>
           <div class="debug-hud__hold" data-debug="hold" hidden>
-            <p>문 열림 완료 · 이동 예정 경로 (개발 모드라 이동을 보류함)</p>
+            <p>문 안으로 진입 완료 · 이동 예정 경로 (개발 모드라 이동을 보류함)</p>
             <code data-debug="hold-path"></code>
             <p class="debug-hud__warn" data-debug="hold-note"></p>
             <div class="debug-hud__actions">
@@ -498,6 +511,10 @@
             YEPP.setReducedMotionOverride(order[(order.indexOf(current) + 1) % order.length]);
             break;
           }
+          case 'dive-preview':
+            if (state.scene !== 'interior') jump('interior', 'jump');
+            if (YEPP.elevator && !state.locked) YEPP.elevator.previewDive();
+            break;
           case 'go':
             if (this.held) leaveTo(this.held);
             break;
@@ -551,6 +568,17 @@
       const s = CONFIG.stage;
       this.f.stage.textContent = `기준 ${s.width}×${s.height} · ${root.dataset.stageFit} · 현재 ${Math.round(box.width)}×${Math.round(box.height)}px`;
       this.renderSource(box);
+      this.renderDive();
+    },
+
+    renderDive() {
+      if (!this.f.dive || !YEPP.elevator || !YEPP.elevator.diveParams) return;
+      const p = YEPP.elevator.diveParams();
+      const n = (v, d = 2) => Number(v).toFixed(d).replace(/\.?0+$/, '');
+      this.f.dive.textContent =
+        `x ${n(p.originX)}% · y ${n(p.originY)}%${p.autoOrigin ? ' (문 영역 중심)' : ''} · 배율 ${n(p.scale)}×` +
+        (p.autoScale ? ` (문이 화면을 채우는 ${n(p.fill)}× × ${n(p.overshoot)})` : '') +
+        ` · ${p.duration}ms`;
     },
 
     /** 이미지 · 영상 원본 크기 (불러오기 전이면 null) */

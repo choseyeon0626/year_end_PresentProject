@@ -45,6 +45,70 @@
 }
 
 /* -------------------------------------------------------------------------
+   Scene 05 → 06 · 문 안으로 빨려 들어가기
+   - 장면 전체가 문 영역 중심(사진 분석값)을 기준으로 확대 → 카메라가 앞으로 나아가는 효과
+   - 확대는 점점 빨라지고, 후반에 블러, 마지막에 페이드
+   - 값은 js/config.js → motion.dive (elevator.js 가 계산해 이 요소에 CSS 변수로 넣음)
+   - 장면 상자(.stage) 밖으로는 넘치지 않음 (overflow: hidden)
+   ------------------------------------------------------------------------- */
+.elevator-scene {
+  transform-origin: var(--dive-origin-x, 50%) var(--dive-origin-y, 50%);
+}
+
+.elevator-scene.is-diving {
+  transform: scale(var(--dive-scale, 6));
+  filter: blur(var(--dive-blur, 8px));
+  opacity: 0;
+  will-change: transform, filter, opacity;
+  transition:
+    transform var(--dive-duration, 1600ms) var(--dive-easing, ease-in),
+    filter var(--dive-blur-duration, 800ms) ease-in var(--dive-blur-delay, 800ms),
+    opacity var(--dive-fade-duration, 450ms) ease-in var(--dive-fade-delay, 1150ms);
+}
+
+/* 개발 모드 '확대 끝 화면' — 블러 · 페이드 없이 확대가 끝난 순간의 구도만 */
+.elevator-scene.is-dive-preview {
+  transform: scale(var(--dive-scale, 6));
+}
+
+/* 확대 중심점 표시 (개발 모드에서만 생성 · 표시) */
+.dive-origin {
+  display: none;
+}
+
+html.is-debug .dive-origin {
+  display: block;
+  position: absolute;
+  left: var(--dive-origin-x, 50%);
+  top: var(--dive-origin-y, 50%);
+  z-index: 6;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+html.is-debug .dive-origin::before,
+html.is-debug .dive-origin::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 214, 0, 0.95);
+}
+
+html.is-debug .dive-origin::before {
+  left: -9px;
+  top: -0.5px;
+  width: 18px;
+  height: 1px;
+}
+
+html.is-debug .dive-origin::after {
+  left: -0.5px;
+  top: -9px;
+  width: 1px;
+  height: 18px;
+}
+
+/* -------------------------------------------------------------------------
    L06 층수 버튼 클릭 영역 (투명 button) · L07 버튼 활성화 효과
    버튼 좌표: js/config.js → floorButtons.rects (장면 기준 %)
    사진 속 버튼이 원형이므로 클릭 영역도 원형 (모서리 바깥은 클릭되지 않음)
