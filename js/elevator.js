@@ -1,9 +1,12 @@
 /* =========================================================================
    2026 YEPP · js/elevator.js
-   담당: B (엘리베이터 내부 · 층 선택 · 문 열림)
+   담당: B (엘리베이터 내부 · 층 선택 · 문 열림 · 문 안으로 진입)
 
-   Scene 04  엘리베이터 내부 — projects.js 데이터로 층수 버튼(투명 button) 생성
-   Scene 05  층 선택 → 선택 표시 → 다른 버튼 비활성화 → 좌우 문 이동 → 종료 후 이동 요청
+   Scene 04  엘리베이터 내부 — 사진 속 버튼 위치(config.floorButtons.rects)에
+             projects.js 의 층마다 투명 button 생성 (버튼 디자인은 사진 그대로)
+   Scene 05  층 선택 → 선택 표시 → 다른 버튼 비활성화 → 좌우 문 이동
+             → 문이 열리는 동안 카메라가 문 중심으로 전진하며 빨려 들어감(dive)
+             → 전진 종료 후 이동 요청
 
    페이지 이동 자체는 main.js 의 YEPP.app.navigateTo() 가 담당합니다.
    ========================================================================= */
@@ -16,6 +19,7 @@
   const floors = new Map(); // floor → { hit, light, project }
   let busy = false;
   let runToken = 0; // 초기화되면 진행 중이던 문 열림 흐름을 무효화
+  let previewing = false; // 개발 모드 '확대 끝 화면' 미리보기 중
 
   /* =======================================================================
      초기화
@@ -28,59 +32,62 @@
     dom.hits = utils.qs('.floor-hits', sceneEl);
     dom.lights = utils.qs('.floor-lights', sceneEl);
 
-    // 버튼 영역: floorArea 가 없으면 패널과 같은 영역
-    const layout = CONFIG.layout.interior;
-    const area = layout.floorArea || layout.panel;
-    utils.applyRect(dom.hits, area);
-    utils.applyRect(dom.lights, area);
+    // 버튼 좌표는 사진(장면 전체) 기준이므로 두 레이어 모두 장면 전체를 덮습니다.
+    const full = { x: 0, y: 0, w: 100, h: 100 };
+    utils.applyRect(dom.hits, full);
+    utils.applyRect(dom.lights, full);
 
     buildFloors();
     loadButtonImages();
+    applyDiveVars(diveParams());
+
+    // 개발 모드: 확대 중심점 표시 (확대해도 제자리에 남는 점 = 카메라가 향하는 곳)
+    if (YEPP.app && YEPP.app.debug) {
+      dom.diveOrigin = document.createElement('div');
+      dom.diveOrigin.className = 'dive-origin';
+      dom.diveOrigin.setAttribute('aria-hidden', 'true');
+      sceneEl.appendChild(dom.diveOrigin);
+    }
 
     dom.hits.addEventListener('click', onFloorClick);
+    events.on('motionchange', () => applyDiveVars(diveParams()));
   }
 
   /* =======================================================================
      층수 버튼 생성
      ======================================================================= */
 
-  /** config.floorButtons 설정으로 버튼 좌표 계산 (버튼 영역 기준 %) */
-  function buildFloorRects(count) {
-    const opt = CONFIG.floorButtons || {};
-    const columns = Math.max(1, opt.columns || 2);
-    const rows = Math.ceil(count / columns);
-    const pad = Object.assign({ top: 0, right: 0, bottom: 0, left: 0 }, opt.padding);
-    const gap = Object.assign({ x: 0, y: 0 }, opt.gap);
-    const w = (100 - pad.left - pad.right - gap.x * (columns - 1)) / columns;
-    const h = (100 - pad.top - pad.bottom - gap.y * (rows - 1)) / rows;
+  /** 사진 속 해당 층 버튼의 영역 (장면 기준 %) — config.floorButtons.rects */
+  function floorRect(floor) {
+    const rects = (CONFIG.floorButtons && CONFIG.floorButtons.rects) || {};
+    return rects[floor] || null;
+  }
 
-    const rects = [];
-    for (let i = 0; i < count; i += 1) {
-      const row = Math.floor(i / columns);
-      const col = i % columns;
-      const visualRow = opt.order === 'top-down' ? row : rows - 1 - row;
-      rects.push({
-        x: pad.left + col * (w + gap.x),
-        y: pad.top + visualRow * (h + gap.y),
-        w,
-        h,
-      });
-    }
-    return rects;
+  /**
+   * 활성 이미지 영역: 이미지 안의 버튼 원(imageCircle)이 사진 속 버튼 원(rect)과 정확히 겹치도록
+   * 이미지 전체 크기와 위치를 역산합니다. (이미지 비율은 그대로, 늘리거나 줄이지 않음)
+   */
+  function lightRect(rect) {
+    const c = (CONFIG.floorButtons && CONFIG.floorButtons.imageCircle) || { x: 0, y: 0, w: 100, h: 100 };
+    const w = (rect.w * 100) / c.w;
+    const h = (rect.h * 100) / c.h;
+    return { x: rect.x - (c.x / 100) * w, y: rect.y - (c.y / 100) * h, w, h };
   }
 
   function buildFloors() {
     const list = PROJECTS.slice().sort((a, b) => a.floor - b.floor);
-    const rects = buildFloorRects(list.length);
-    const overrides = (CONFIG.floorButtons && CONFIG.floorButtons.overrides) || {};
     const hitFrag = document.createDocumentFragment();
     const lightFrag = document.createDocumentFragment();
 
     floors.clear();
-    list.forEach((project, i) => {
-      const rect = Object.assign({}, rects[i], overrides[project.floor]);
+    list.forEach((project) => {
+      const rect = floorRect(project.floor);
+      if (!rect) {
+        // 사진에 해당 층 버튼이 없으면 만들지 않음 (main.js validate() 가 경고 표시)
+        return;
+      }
 
-      // L06 투명 클릭 영역
+      // L06 투명 클릭 영역 — 사진 속 원형 버튼과 같은 위치 · 크기
       const hit = document.createElement('button');
       hit.type = 'button';
       hit.className = 'layer floor-hit';
@@ -88,14 +95,14 @@
       hit.setAttribute('aria-label', `${project.floor}층 · ${project.name}`);
       utils.applyRect(hit, rect);
 
-      // L07 활성화 효과 (button-default / button-active 이미지)
+      // L07 활성화 효과 (button-active 이미지를 버튼 원에 맞춰 겹침)
       const light = document.createElement('div');
       light.className = 'layer floor-light';
       light.dataset.floor = String(project.floor);
       light.innerHTML =
         '<img class="floor-light-img floor-light-img--default" alt="" draggable="false">' +
         '<img class="floor-light-img floor-light-img--active" alt="" draggable="false">';
-      utils.applyRect(light, rect);
+      utils.applyRect(light, lightRect(rect));
 
       hitFrag.appendChild(hit);
       lightFrag.appendChild(light);
@@ -137,6 +144,7 @@
     const entry = floors.get(floor);
     if (!entry) return;
 
+    if (previewing) previewDive(false); // 개발 모드 미리보기 중이면 문을 닫은 상태로 되돌린 뒤 시작
     busy = true;
     const token = ++runToken;
     YEPP.app.lock();
@@ -164,14 +172,97 @@
     events.emit('dooropen', { floor, project: entry.project });
 
     // 7. 두 문의 transitionend 를 기다림 (오지 않으면 대체 타이머로 종료)
-    const endedBy = await Promise.all(
+    const doorsDone = Promise.all(
       dom.doors.map((door) => utils.waitForTransition(door, { property: 'transform', duration: m.duration }))
-    );
-    if (token !== runToken) return;
-    events.emit('doorsopened', { floor, project: entry.project, endedBy });
+    ).then((endedBy) => {
+      if (token === runToken) events.emit('doorsopened', { floor, project: entry.project, endedBy });
+      return endedBy;
+    });
 
-    // 8. 선택한 층의 웹사이트로 이동 (main.js — 중복 이동 방지 포함)
+    // 8. 문이 다 열리기 overlap(ms) 전에 카메라가 문 중심을 향해 전진 → 빨려 들어감
+    const p = diveParams();
+    await utils.wait(Math.max(0, m.duration - (p.overlap || 0)));
+    if (token !== runToken) return;
+    const diveEndedBy = await Promise.all([doorsDone, startDive(p)]).then(([, how]) => how);
+    if (token !== runToken) return;
+    events.emit('diveend', { floor, project: entry.project, endedBy: diveEndedBy });
+
+    // 9. 선택한 층의 웹사이트로 이동 (main.js — 중복 이동 방지 포함)
     YEPP.app.navigateTo(entry.project);
+  }
+
+  /* =======================================================================
+     Scene 05 → 06 · 문 안으로 빨려 들어가기 (config.motion.dive)
+     장면 전체를 문 영역 중심(사진 분석값)을 기준으로 확대합니다.
+     이미지 자체를 바꾸지 않고, 카메라가 앞으로 나아가는 것처럼 장면을 확대 · 블러 · 페이드합니다.
+     ======================================================================= */
+
+  /** 확대 중심 · 배율 계산 — 'auto' 는 문 영역(layout.interior.door)에서 계산 */
+  function diveParams() {
+    const m = YEPP.motion('dive') || {};
+    const door = CONFIG.layout.interior.door;
+    const isAuto = (v) => v === 'auto' || v === null || v === undefined;
+    const fill = Math.max(100 / door.w, 100 / door.h); // 문 영역이 장면을 가득 채우는 배율
+    return {
+      duration: m.duration || 0,
+      overlap: m.overlap || 0,
+      blur: m.blur || 0,
+      fadeDuration: Math.min(m.fadeDuration || 0, m.duration || 0),
+      easing: m.easing || 'ease-in',
+      originX: isAuto(m.originX) ? door.x + door.w / 2 : m.originX,
+      originY: isAuto(m.originY) ? door.y + door.h / 2 : m.originY,
+      scale: isAuto(m.scale) ? fill * (m.overshoot || 1) : m.scale,
+      fill,
+      overshoot: m.overshoot || 1,
+      autoScale: isAuto(m.scale),
+      autoOrigin: isAuto(m.originX) && isAuto(m.originY),
+    };
+  }
+
+  /** 계산값을 장면 요소의 CSS 변수로 전달 (css/elevator.css .elevator-scene.is-diving) */
+  function applyDiveVars(p) {
+    const style = dom.scene.style;
+    style.setProperty('--dive-origin-x', `${p.originX}%`);
+    style.setProperty('--dive-origin-y', `${p.originY}%`);
+    style.setProperty('--dive-scale', String(p.scale));
+    style.setProperty('--dive-duration', `${p.duration}ms`);
+    style.setProperty('--dive-easing', p.easing);
+    style.setProperty('--dive-blur', `${p.blur}px`);
+    // 블러는 전진 시간의 후반 절반 동안, 페이드는 마지막 fadeDuration 동안
+    style.setProperty('--dive-blur-delay', `${p.duration / 2}ms`);
+    style.setProperty('--dive-blur-duration', `${p.duration / 2}ms`);
+    style.setProperty('--dive-fade-delay', `${p.duration - p.fadeDuration}ms`);
+    style.setProperty('--dive-fade-duration', `${p.fadeDuration}ms`);
+  }
+
+  function startDive(p) {
+    stopPreview();
+    applyDiveVars(p);
+    utils.reflow(dom.scene);
+    dom.scene.classList.add('is-diving');
+    events.emit('divestart', { params: p });
+    // 페이드(opacity)는 전진이 끝나는 순간 함께 끝남 → 이 시점을 종료로 봄
+    const property = p.fadeDuration > 0 ? 'opacity' : 'transform';
+    return utils.waitForTransition(dom.scene, { property, duration: p.duration });
+  }
+
+  /** 개발 모드: 블러 · 페이드 없이 확대가 끝난 순간의 구도만 보여 줌 (문은 열린 상태) */
+  function previewDive(on) {
+    previewing = typeof on === 'boolean' ? on : !previewing;
+    applyDiveVars(diveParams());
+    utils.withoutTransition(dom.scene, () => {
+      dom.scene.classList.toggle('is-dive-preview', previewing);
+      dom.doorArea.classList.toggle('is-open', previewing);
+    });
+    events.emit('divepreview', { on: previewing });
+    return previewing;
+  }
+
+  function stopPreview() {
+    if (!previewing) return;
+    previewing = false;
+    utils.withoutTransition(dom.scene, () => dom.scene.classList.remove('is-dive-preview'));
+    events.emit('divepreview', { on: false });
   }
 
   function setBehind(preview) {
@@ -192,6 +283,11 @@
     runToken += 1;
     busy = false;
     utils.withoutTransition(dom.doorArea, () => dom.doorArea.classList.remove('is-open'));
+    utils.withoutTransition(dom.scene, () => dom.scene.classList.remove('is-diving', 'is-dive-preview'));
+    if (previewing) {
+      previewing = false;
+      events.emit('divepreview', { on: false });
+    }
     floors.forEach(({ hit, light }) => {
       hit.disabled = false;
       hit.classList.remove('is-selected');
@@ -214,5 +310,5 @@
   });
 
   // 개발 모드 · 테스트용
-  YEPP.elevator = { selectFloor, reset, buildFloorRects };
+  YEPP.elevator = { selectFloor, reset, floorRect, lightRect, diveParams, previewDive };
 })();

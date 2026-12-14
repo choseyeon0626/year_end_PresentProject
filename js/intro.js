@@ -1,11 +1,10 @@
 /* =========================================================================
    2026 YEPP · js/intro.js
-   담당: A (인트로 · 공간 진입 · 엘리베이터 외부)
+   담당: A (인트로 · 공간 진입)
 
    Scene 01  인트로 영상 반복 재생 → 화면 클릭
-   Scene 02  공간 진입 전환 'entrance' (확대 + 블러 + 페이드)
-   Scene 03  엘리베이터 외부 → 엘리베이터 클릭
-             탑승 전환 'board' (현재는 임시 페이드 → 추후 탑승 애니메이션으로 교체)
+   Scene 02  공간 진입 전환 'entrance' (확대 + 블러 + 페이드) → 엘리베이터 내부(Scene 04)
+   ※ Scene 03 엘리베이터 외부는 사용하지 않기로 해 제거했습니다. (git 기록에 남아 있음)
 
    장면 이동은 YEPP.app.goTo(), 전환 효과는 YEPP.registerTransition() 으로 등록합니다.
    ========================================================================= */
@@ -46,7 +45,7 @@
   function startEntrance() {
     // Scene 02 순서 2: 영상 재생 중단 → 현재 프레임이 그대로 유지된 채 확대됨
     pauseVideo();
-    YEPP.app.goTo('exterior', { transition: 'entrance' });
+    YEPP.app.goTo('interior', { transition: 'entrance' });
   }
 
   function playVideo() {
@@ -75,7 +74,7 @@
 
   /* =======================================================================
      Scene 02 · 공간 진입 전환
-     인트로 장면(fromEl)이 확대 · 블러 · 페이드 되며 아래의 외부 장면이 드러납니다.
+     인트로 장면(fromEl)이 확대 · 블러 · 페이드 되며 아래의 엘리베이터 내부 장면이 드러납니다.
      전환 전용 영상/이미지로 바꿀 때는 이 함수 내부만 교체하면 됩니다.
      (예: L05 .scene-transition 에 영상을 넣고 재생 종료를 기다린 뒤 resolve)
      ======================================================================= */
@@ -87,38 +86,5 @@
     events.emit('transitiondone', { name: 'entrance', endedBy });
     // 반환한 함수는 이전 장면이 숨겨진 뒤 '전환 효과 없이' 실행되어 확대 · 블러를 초기화합니다.
     return () => fromEl.classList.remove('entrance-out');
-  });
-
-  /* =======================================================================
-     Scene 03 · 엘리베이터 외부
-     ======================================================================= */
-  function initExterior(sceneEl) {
-    dom.exterior = sceneEl;
-    dom.hotspot = utils.qs('.exterior-hotspot', sceneEl);
-    dom.hotspot.addEventListener('click', onElevatorClick);
-  }
-
-  function onElevatorClick() {
-    if (!YEPP.app || YEPP.app.isLocked()) return;
-    YEPP.app.goTo('interior', { transition: 'board' });
-  }
-
-  YEPP.registerScene('exterior', {
-    init: initExterior,
-    enter({ via } = {}) {
-      // 키보드로 진입한 경우 엘리베이터 클릭 영역으로 포커스 이동 (마우스 사용 시 포커스 링 없음)
-      if (via === 'transition') dom.hotspot.focus({ preventScroll: true });
-    },
-  });
-
-  /* =======================================================================
-     Scene 03 → 04 · 탑승 전환
-     현재는 공통 페이드(main.js 'fade')를 사용합니다.
-     별도 탑승 애니메이션이 준비되면 이 함수만 교체하세요.
-     ======================================================================= */
-  YEPP.registerTransition('board', async (ctx) => {
-    const cleanup = await YEPP.transitions.fade(ctx, YEPP.motion('board'));
-    events.emit('transitiondone', { name: 'board' });
-    return cleanup;
   });
 })();

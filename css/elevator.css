@@ -5,14 +5,15 @@
    ========================================================================= */
 
 /* -------------------------------------------------------------------------
-   Scene 04 · 엘리베이터 내부 — 배경 · 패널
+   Scene 04 · 엘리베이터 내부 — 배경 (interior.webp: 벽 · 문틀 · 패널 · 버튼 포함)
    ------------------------------------------------------------------------- */
 .elevator-bg {
   --ph-fill: var(--ph-fill-1);
 }
 
-.elevator-panel {
-  --ph-fill: var(--ph-fill-2);
+/* 버튼 패널은 사진에 포함 — 화면에 아무것도 그리지 않는 분석 영역 (개발 모드 테두리만) */
+.analysis-area {
+  pointer-events: none;
 }
 
 /* -------------------------------------------------------------------------
@@ -44,12 +45,84 @@
 }
 
 /* -------------------------------------------------------------------------
-   L06 층수 버튼 클릭 영역 (투명 button) · L07 버튼 활성화 효과
-   버튼 좌표: js/config.js → floorButtons (버튼 영역 기준 %)
+   Scene 05 → 06 · 문 안으로 빨려 들어가기
+   - 장면 전체가 문 영역 중심(사진 분석값)을 기준으로 확대 → 카메라가 앞으로 나아가는 효과
+   - 확대는 점점 빨라지고, 후반에 블러, 마지막에 페이드
+   - 값은 js/config.js → motion.dive (elevator.js 가 계산해 이 요소에 CSS 변수로 넣음)
+   - 장면 상자(.stage) 밖으로는 넘치지 않음 (overflow: hidden)
    ------------------------------------------------------------------------- */
+.elevator-scene {
+  transform-origin: var(--dive-origin-x, 50%) var(--dive-origin-y, 50%);
+}
+
+.elevator-scene.is-diving {
+  transform: scale(var(--dive-scale, 6));
+  filter: blur(var(--dive-blur, 8px));
+  opacity: 0;
+  will-change: transform, filter, opacity;
+  transition:
+    transform var(--dive-duration, 1600ms) var(--dive-easing, ease-in),
+    filter var(--dive-blur-duration, 800ms) ease-in var(--dive-blur-delay, 800ms),
+    opacity var(--dive-fade-duration, 450ms) ease-in var(--dive-fade-delay, 1150ms);
+}
+
+/* 개발 모드 '확대 끝 화면' — 블러 · 페이드 없이 확대가 끝난 순간의 구도만 */
+.elevator-scene.is-dive-preview {
+  transform: scale(var(--dive-scale, 6));
+}
+
+/* 확대 중심점 표시 (개발 모드에서만 생성 · 표시) */
+.dive-origin {
+  display: none;
+}
+
+html.is-debug .dive-origin {
+  display: block;
+  position: absolute;
+  left: var(--dive-origin-x, 50%);
+  top: var(--dive-origin-y, 50%);
+  z-index: 6;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+html.is-debug .dive-origin::before,
+html.is-debug .dive-origin::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 214, 0, 0.95);
+}
+
+html.is-debug .dive-origin::before {
+  left: -9px;
+  top: -0.5px;
+  width: 18px;
+  height: 1px;
+}
+
+html.is-debug .dive-origin::after {
+  left: -0.5px;
+  top: -9px;
+  width: 1px;
+  height: 18px;
+}
+
+/* -------------------------------------------------------------------------
+   L06 층수 버튼 클릭 영역 (투명 button) · L07 버튼 활성화 효과
+   버튼 좌표: js/config.js → floorButtons.rects (장면 기준 %)
+   사진 속 버튼이 원형이므로 클릭 영역도 원형 (모서리 바깥은 클릭되지 않음)
+   ------------------------------------------------------------------------- */
+/* 버튼 묶음은 장면 전체를 덮으므로 묶음 자체는 클릭을 통과시키고 버튼만 받음 */
+.floor-hits {
+  pointer-events: none;
+}
+
 .floor-hit {
   background: transparent;
+  border-radius: 50%;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .floor-hit:disabled {
@@ -70,7 +143,7 @@
   pointer-events: none;
 }
 
-/* button-default 이미지가 있으면 항상 표시 */
+/* button-default 이미지가 지정되어 있으면 항상 표시 (현재 config 에서 null → 표시 안 함) */
 .floor-lights.has-default-image .floor-light-img--default {
   visibility: visible;
 }
@@ -80,32 +153,37 @@
   visibility: visible;
 }
 
-/* button-active 이미지가 아직 없으면 중립 회색으로 선택 상태 표시 */
-.floor-lights:not(.has-active-image) .floor-light.is-active {
-  background: var(--ph-fill-active);
-}
-
 /* -------------------------------------------------------------------------
    개발 모드 — 층 버튼 영역 테두리와 층 번호 (debug: false 이면 적용 안 됨)
    ------------------------------------------------------------------------- */
 html.is-debug .floor-hit {
-  outline: 1px solid rgba(255, 255, 255, 0.85);
+  outline: 1px solid rgba(0, 255, 255, 0.85);
   outline-offset: -1px;
 }
 
-html.is-debug .floor-light::after {
+/* 층 번호 태그 — 사진 속 숫자를 가리지 않도록 버튼 오른쪽 위 바깥에 작게 */
+html.is-debug.show-labels .floor-hit::after {
   content: attr(data-floor);
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  top: 0;
+  left: 100%;
+  transform: translate(-30%, -40%);
+  padding: 1px 2px;
+  font: 600 9px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: #ffffff;
-  text-shadow: 0 0 2px #000000, 0 0 2px #000000;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 2px;
+  pointer-events: none;
 }
 
-html.is-debug .floor-light.is-active::after {
-  color: #000000;
-  text-shadow: none;
+/* 사진을 분석해 잡은 영역(문 = 초록 영역, 버튼 패널)은 노란 점선으로 구분 */
+html.is-debug .scene .door-area,
+html.is-debug .scene .analysis-area {
+  outline: 1px dashed rgba(255, 214, 0, 0.9);
+  outline-offset: -1px;
+}
+
+/* button-active 이미지가 없을 때는 개발 모드에서만 회색으로 선택 상태 표시 */
+html.is-debug .floor-lights:not(.has-active-image) .floor-light.is-active {
+  background: var(--ph-fill-active);
 }
