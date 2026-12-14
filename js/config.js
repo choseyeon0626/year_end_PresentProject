@@ -24,9 +24,11 @@ const CONFIG = {
      1) 개발 모드
      true  : 레이어 테두리 · 파일명 · 좌표 · 층 번호 · 테스트 패널 표시
      false : 디버그 요소를 모두 숨기고 실제 리소스 중심으로 표시, 정상 링크 이동
-     주소 뒤에 ?debug=1 / ?debug=0 을 붙이면 이 값보다 우선합니다.
+     현재: 꺼짐 — 사이트에 개발 정보가 전혀 보이지 않습니다. (주소의 ?debug=1 도 무시)
+     다시 좌표를 맞춰야 할 때는 debug: true 로 바꾸거나,
+     allowUrlOverride: true 로 바꾼 뒤 주소 뒤에 ?debug=1 을 붙여 잠시 켭니다.
      ----------------------------------------------------------------------- */
-  debug: true,
+  debug: false,
 
   debugOptions: {
     // 개발 모드에서 문 열림 후 바로 이동하지 않고 '이동 예정 경로' 패널을 띄웁니다.
@@ -34,8 +36,8 @@ const CONFIG = {
     holdNavigation: true,
     // 레이어 이름 · 파일 경로 라벨 표시 (테스트 패널에서 켜고 끌 수 있음)
     showLabels: true,
-    // ?debug=1 / ?debug=0 주소 파라미터 허용
-    allowUrlOverride: true,
+    // ?debug=1 / ?debug=0 주소 파라미터 허용 (현재 false → 주소로도 켤 수 없음)
+    allowUrlOverride: false,
   },
 
   /* -----------------------------------------------------------------------
