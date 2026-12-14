@@ -328,12 +328,14 @@
     });
     // 사진 속 버튼 좌표 ↔ 프로젝트 층 대조
     const rects = (CONFIG.floorButtons && CONFIG.floorButtons.rects) || {};
+    const covers = (CONFIG.floorButtons && CONFIG.floorButtons.covers) || {};
     const projectFloors = new Set((typeof PROJECTS !== 'undefined' && Array.isArray(PROJECTS) ? PROJECTS : []).map((p) => p.floor));
     projectFloors.forEach((floor) => {
-      if (!rects[floor]) issues.push(`${floor}층: 사진 속 버튼 좌표(floorButtons.rects)가 없어 버튼을 만들지 않았습니다.`);
+      if (covers[floor]) issues.push(`${floor}층: projects.js 에 프로젝트가 있지만 버튼을 가리도록 설정되어(floorButtons.covers) 클릭 영역을 만들지 않았습니다.`);
+      else if (!rects[floor]) issues.push(`${floor}층: 사진 속 버튼 좌표(floorButtons.rects)가 없어 버튼을 만들지 않았습니다.`);
     });
     Object.keys(rects).forEach((key) => {
-      if (!projectFloors.has(Number(key))) issues.push(`${key}층: 사진에는 버튼이 있지만 projects.js 에 프로젝트가 없어 클릭 영역을 만들지 않았습니다.`);
+      if (!projectFloors.has(Number(key)) && !covers[key]) issues.push(`${key}층: 사진에는 버튼이 있지만 projects.js 에 프로젝트가 없어 클릭 영역을 만들지 않았습니다. (가리려면 floorButtons.covers 에 추가)`);
     });
     issues.forEach((msg) => console.warn(`[YEPP] ${msg}`));
     state.issues = issues;
@@ -623,7 +625,12 @@
       }
       if (el.classList.contains('floor-hits')) {
         const total = Object.keys((CONFIG.floorButtons && CONFIG.floorButtons.rects) || {}).length;
-        return `버튼 ${el.children.length}개 (사진 속 버튼 ${total}개)`;
+        const hidden = Object.keys((CONFIG.floorButtons && CONFIG.floorButtons.covers) || {});
+        return `버튼 ${el.children.length}개 (사진 속 버튼 ${total}개${hidden.length ? ` · ${hidden.join(', ')}층 가림` : ''})`;
+      }
+      if (el.classList.contains('floor-covers')) {
+        const shown = utils.qsa('.floor-cover:not([hidden])', el).map((c) => `${c.dataset.floor}층`);
+        return shown.length ? `${shown.join(', ')} 버튼을 바로 위 빈 판(같은 사진)으로 덮음` : '가린 버튼 없음';
       }
       if (el.classList.contains('floor-lights')) {
         const d = CONFIG.assets.interior.buttonDefault ? (el.classList.contains('has-default-image') ? '있음' : '없음') : '표시 안 함';

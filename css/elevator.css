@@ -109,6 +109,49 @@ html.is-debug .dive-origin::after {
 }
 
 /* -------------------------------------------------------------------------
+   L05-1 쓰지 않는 버튼 가림 (현재 18층)
+   - 색을 칠하지 않고, 버튼 바로 위의 빈 금색 판을 같은 사진에서 복사해 덮음
+   - 위치 · 보여 줄 부분: js/config.js → floorButtons.covers (elevator.js 가 생성)
+   - 가장자리 mask (덮개 상자 기준 %, 18층 덮개 원본 60×54.5px 기준으로 잡은 값)
+       ① 버튼 원 + 아래 그림자를 확실히 덮는 원   : 중심 (30, 31)px · 반지름 22px 까지 완전히, 23.5px 에서 0
+       ② 주변 판과 섞이는 넓은 타원            : 중심 (30, 27)px · 반지름 30×27px, 60% 까지 완전히 → 가장자리 0
+     두 모양을 합쳐(①∪②) 아래쪽(16층 버튼과 맞닿는 곳)은 또렷하게, 위 · 옆은 부드럽게 섞입니다.
+   ------------------------------------------------------------------------- */
+.floor-covers {
+  pointer-events: none;
+}
+
+.floor-cover {
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image:
+    radial-gradient(39.167% 43.119% at 50% 56.881%, black 93.617%, transparent 100%),
+    radial-gradient(50% 49.541% at 50% 49.541%, black 60%, transparent 100%);
+  mask-image:
+    radial-gradient(39.167% 43.119% at 50% 56.881%, black 93.617%, transparent 100%),
+    radial-gradient(50% 49.541% at 50% 49.541%, black 60%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* 내부 사진 전체를 장면 크기로 놓고 옮김 (크기 · 위치는 elevator.js 가 인라인으로 지정) */
+.floor-cover-img {
+  position: absolute;
+  max-width: none;
+  object-fit: var(--media-fit);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* 개발 모드 테두리 (개발 모드에서만 생성) */
+.floor-cover-guide {
+  display: none;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------
    L06 층수 버튼 클릭 영역 (투명 button) · L07 버튼 활성화 효과
    버튼 좌표: js/config.js → floorButtons.rects (장면 기준 %)
    사진 속 버튼이 원형이므로 클릭 영역도 원형 (모서리 바깥은 클릭되지 않음)
@@ -181,6 +224,28 @@ html.is-debug .scene .door-area,
 html.is-debug .scene .analysis-area {
   outline: 1px dashed rgba(255, 214, 0, 0.9);
   outline-offset: -1px;
+}
+
+/* 가린 버튼 영역 — 노란 점선 + 층 번호 */
+html.is-debug .floor-cover-guide {
+  display: block;
+  outline: 1px dashed rgba(255, 214, 0, 0.9);
+  outline-offset: -1px;
+}
+
+html.is-debug.show-labels .floor-cover-guide::after {
+  content: attr(data-floor) '층 가림';
+  position: absolute;
+  top: 0;
+  left: 100%;
+  transform: translate(-30%, -40%);
+  padding: 1px 2px;
+  font: 600 9px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 2px;
+  pointer-events: none;
 }
 
 /* button-active 이미지가 없을 때는 개발 모드에서만 회색으로 선택 상태 표시 */
