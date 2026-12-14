@@ -4,6 +4,7 @@
 
    Scene 04  엘리베이터 내부 — 사진 속 버튼 위치(config.floorButtons.rects)에
              projects.js 의 층마다 투명 button 생성 (버튼 디자인은 사진 그대로)
+             쓰지 않는 버튼(config.floorButtons.covers)은 사진 속 빈 판을 복사해 덮어 가림
    Scene 05  층 선택 → 선택 표시 → 다른 버튼 비활성화 → 좌우 문 이동
              → 문이 열리는 동안 카메라가 문 중심으로 전진하며 빨려 들어감(dive)
              → 전진 종료 후 이동 요청
@@ -31,12 +32,15 @@
     dom.behind = utils.qs('.door-behind', sceneEl);
     dom.hits = utils.qs('.floor-hits', sceneEl);
     dom.lights = utils.qs('.floor-lights', sceneEl);
+    dom.covers = utils.qs('.floor-covers', sceneEl);
 
-    // 버튼 좌표는 사진(장면 전체) 기준이므로 두 레이어 모두 장면 전체를 덮습니다.
+    // 버튼 좌표는 사진(장면 전체) 기준이므로 세 레이어 모두 장면 전체를 덮습니다.
     const full = { x: 0, y: 0, w: 100, h: 100 };
     utils.applyRect(dom.hits, full);
     utils.applyRect(dom.lights, full);
+    if (dom.covers) utils.applyRect(dom.covers, full);
 
+    buildCovers();
     buildFloors();
     loadButtonImages();
     applyDiveVars(diveParams());
@@ -74,6 +78,61 @@
     return { x: rect.x - (c.x / 100) * w, y: rect.y - (c.y / 100) * h, w, h };
   }
 
+  /** 가림 설정이 있는 층 — config.floorButtons.covers */
+  function coverOf(floor) {
+    const covers = (CONFIG.floorButtons && CONFIG.floorButtons.covers) || {};
+    return covers[floor] || null;
+  }
+
+  /**
+   * L05-1 쓰지 않는 버튼 가림
+   * 내부 사진 전체를 장면 크기로 덮개 안에 놓고, from 지점이 덮개 왼쪽 위에 오도록 옮깁니다.
+   * → 덮개에는 사진 속 빈 판 부분이 원래 크기 그대로 보입니다. (색 · 필터 사용 안 함)
+   */
+  function buildCovers() {
+    if (!dom.covers) return;
+    const covers = (CONFIG.floorButtons && CONFIG.floorButtons.covers) || {};
+    const src = CONFIG.assets.interior.background;
+    const frag = document.createDocumentFragment();
+
+    Object.keys(covers).forEach((key) => {
+      const { rect, from } = covers[key] || {};
+      if (!rect || !from || !src) return;
+
+      const cover = document.createElement('div');
+      cover.className = 'layer floor-cover';
+      cover.dataset.floor = key;
+      utils.applyRect(cover, rect);
+
+      const img = document.createElement('img');
+      img.className = 'floor-cover-img';
+      img.alt = '';
+      img.draggable = false;
+      img.style.width = `${(100 / rect.w) * 100}%`;
+      img.style.height = `${(100 / rect.h) * 100}%`;
+      img.style.left = `${(-from.x / rect.w) * 100}%`;
+      img.style.top = `${(-from.y / rect.h) * 100}%`;
+      // 내부 사진이 없으면(플레이스홀더) 덮개도 숨김
+      img.addEventListener('error', () => {
+        cover.hidden = true;
+      });
+      img.src = src;
+      cover.appendChild(img);
+      frag.appendChild(cover);
+
+      // 개발 모드: 덮은 영역 테두리 (덮개 자체는 가장자리가 흐려 테두리를 따로 그림)
+      if (YEPP.app && YEPP.app.debug) {
+        const guide = document.createElement('div');
+        guide.className = 'layer floor-cover-guide';
+        guide.dataset.floor = key;
+        utils.applyRect(guide, rect);
+        frag.appendChild(guide);
+      }
+    });
+
+    dom.covers.replaceChildren(frag);
+  }
+
   function buildFloors() {
     const list = PROJECTS.slice().sort((a, b) => a.floor - b.floor);
     const hitFrag = document.createDocumentFragment();
@@ -82,8 +141,8 @@
     floors.clear();
     list.forEach((project) => {
       const rect = floorRect(project.floor);
-      if (!rect) {
-        // 사진에 해당 층 버튼이 없으면 만들지 않음 (main.js validate() 가 경고 표시)
+      if (!rect || coverOf(project.floor)) {
+        // 사진에 해당 층 버튼이 없거나 가린 버튼이면 만들지 않음 (main.js validate() 가 경고 표시)
         return;
       }
 
@@ -310,5 +369,5 @@
   });
 
   // 개발 모드 · 테스트용
-  YEPP.elevator = { selectFloor, reset, floorRect, lightRect, diveParams, previewDive };
+  YEPP.elevator = { selectFloor, reset, floorRect, lightRect, coverOf, diveParams, previewDive };
 })();
