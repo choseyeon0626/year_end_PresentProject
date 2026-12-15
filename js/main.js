@@ -259,6 +259,11 @@
     }
   }
 
+  /** 층 링크로 쓸 수 있는 주소: 저장소 안 상대 경로 또는 배포된 사이트의 전체 주소(http/https) */
+  function isProjectLink(path) {
+    return utils.isRelativePath(path) || /^https?:\/\/[^\s]+$/i.test(String(path || '').trim());
+  }
+
   function leaveTo(project) {
     rememberReturnScene();
     window.location.assign(project.path); // 현재 탭에서 이동
@@ -271,8 +276,8 @@
   function navigateTo(project) {
     if (!project || state.navigating) return false; // 중복 이동 방지
     state.navigating = true;
-    if (!utils.isRelativePath(project.path)) {
-      console.warn(`[YEPP] ${project.floor}층 path 가 상대 경로가 아닙니다: ${project.path}`);
+    if (!isProjectLink(project.path)) {
+      console.warn(`[YEPP] ${project.floor}층 path 가 상대 경로나 https 주소가 아닙니다: ${project.path}`);
     }
     const hold = state.debug && !!(CONFIG.debugOptions && CONFIG.debugOptions.holdNavigation);
     events.emit('navigate', { project, held: hold });
@@ -319,7 +324,7 @@
         if (typeof p.floor !== 'number') issues.push(`${tag}: floor 가 숫자가 아닙니다.`);
         if (seen.has(p.floor)) issues.push(`${tag}: ${p.floor}층이 중복되었습니다.`);
         seen.add(p.floor);
-        if (!utils.isRelativePath(p.path)) issues.push(`${tag}: path 는 상대 경로여야 합니다 (${p.path}).`);
+        if (!isProjectLink(p.path)) issues.push(`${tag}: path 는 상대 경로 또는 https 주소여야 합니다 (${p.path}).`);
         if (p.preview && !utils.isRelativePath(p.preview)) issues.push(`${tag}: preview 는 상대 경로여야 합니다.`);
       });
     }
@@ -382,7 +387,7 @@
       events.on('floorselect', ({ floor, project }) => {
         this.phase = 'Scene 05 · 층 선택됨';
         this.f.floor.textContent = `${floor}층 · ${project.name} (${project.id})`;
-        this.f.path.textContent = `${project.path}${project.confirmed ? '' : '  [임시 경로]'}`;
+        this.f.path.textContent = `${project.path}${project.confirmed ? '' : '  [미확인 주소]'}`;
         this.f.door.textContent = '—';
         this.render();
       });
@@ -675,7 +680,7 @@
         const project = (PROJECTS || []).find((p) => String(p.floor) === target.dataset.floor);
         this.f.hover.textContent = `${target.dataset.floor}층 버튼 · ${target.dataset.rectText} (장면 기준 %)${px}`;
         // 층을 고르기 전에는 마우스를 올린 층의 연결 예정 경로를 보여 줌
-        if (project && !state.locked) this.f.path.textContent = `${project.path}${project.confirmed ? '' : '  [임시 경로]'}  (마우스 위치)`;
+        if (project && !state.locked) this.f.path.textContent = `${project.path}${project.confirmed ? '' : '  [미확인 주소]'}  (마우스 위치)`;
       } else {
         this.f.hover.textContent = `${target.dataset.layer} · ${target.dataset.rectText} (장면 기준 %)${px}`;
       }
@@ -687,7 +692,7 @@
       this.f['hold-path'].textContent = project.path;
       this.f['hold-note'].textContent = project.confirmed
         ? ''
-        : '임시 경로입니다. 아직 projects/ 폴더가 없으면 이동 시 404 페이지가 열립니다.';
+        : '확인되지 않은 주소입니다. 주소가 틀리면 이동 시 404 페이지가 열립니다.';
     },
 
     hideHold() {
