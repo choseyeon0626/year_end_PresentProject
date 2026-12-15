@@ -39,7 +39,8 @@
 
 .door-leaf {
   --ph-fill: var(--ph-fill-3);
-  transition: transform var(--door-duration, 1200ms) var(--door-easing, ease-in-out);
+  transition: transform var(--door-duration, 1200ms)
+    var(--door-easing, ease-in-out);
   will-change: transform;
 }
 
@@ -69,8 +70,10 @@
   will-change: transform, filter, opacity;
   transition:
     transform var(--dive-duration, 1600ms) var(--dive-easing, ease-in),
-    filter var(--dive-blur-duration, 800ms) ease-in var(--dive-blur-delay, 800ms),
-    opacity var(--dive-fade-duration, 450ms) ease-in var(--dive-fade-delay, 1150ms);
+    filter var(--dive-blur-duration, 800ms) ease-in
+      var(--dive-blur-delay, 800ms),
+    opacity var(--dive-fade-duration, 450ms) ease-in
+      var(--dive-fade-delay, 1150ms);
 }
 
 /* 진입 마지막 페이드: 장면이 사라지며 드러나는 바탕(레터박스 포함 화면 전체)도 같은 히어로 색
@@ -79,7 +82,8 @@ html.is-entry-fill,
 html.is-entry-fill body,
 html.is-entry-fill .app {
   background-color: var(--entry-color);
-  transition: background-color var(--entry-fade-duration, 450ms) ease-in var(--entry-fade-delay, 1150ms);
+  transition: background-color var(--entry-fade-duration, 450ms) ease-in
+    var(--entry-fade-delay, 1150ms);
 }
 
 /* 개발 모드 '확대 끝 화면' — 블러 · 페이드 없이 확대가 끝난 순간의 구도만 */
@@ -105,7 +109,7 @@ html.is-debug .dive-origin {
 
 html.is-debug .dive-origin::before,
 html.is-debug .dive-origin::after {
-  content: '';
+  content: "";
   position: absolute;
   background: rgba(255, 214, 0, 0.95);
 }
@@ -141,10 +145,18 @@ html.is-debug .dive-origin::after {
   overflow: hidden;
   pointer-events: none;
   -webkit-mask-image:
-    radial-gradient(39.167% 43.119% at 50% 56.881%, black 93.617%, transparent 100%),
+    radial-gradient(
+      39.167% 43.119% at 50% 56.881%,
+      black 93.617%,
+      transparent 100%
+    ),
     radial-gradient(50% 49.541% at 50% 49.541%, black 60%, transparent 100%);
   mask-image:
-    radial-gradient(39.167% 43.119% at 50% 56.881%, black 93.617%, transparent 100%),
+    radial-gradient(
+      39.167% 43.119% at 50% 56.881%,
+      black 93.617%,
+      transparent 100%
+    ),
     radial-gradient(50% 49.541% at 50% 49.541%, black 60%, transparent 100%);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
@@ -228,7 +240,12 @@ html.is-debug.show-labels .floor-hit::after {
   left: 100%;
   transform: translate(-30%, -40%);
   padding: 1px 2px;
-  font: 600 9px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font:
+    600 9px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
   color: #ffffff;
   background: rgba(0, 0, 0, 0.7);
   border-radius: 2px;
@@ -250,13 +267,18 @@ html.is-debug .floor-cover-guide {
 }
 
 html.is-debug.show-labels .floor-cover-guide::after {
-  content: attr(data-floor) '층 가림';
+  content: attr(data-floor) "층 가림";
   position: absolute;
   top: 0;
   left: 100%;
   transform: translate(-30%, -40%);
   padding: 1px 2px;
-  font: 600 9px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font:
+    600 9px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
   white-space: nowrap;
   color: #ffffff;
   background: rgba(0, 0, 0, 0.7);

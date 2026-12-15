@@ -51,7 +51,7 @@ const CONFIG = {
   stage: {
     width: 1920,
     height: 1080,
-    fit: 'contain',
+    fit: "contain",
   },
 
   /* -----------------------------------------------------------------------
@@ -63,21 +63,21 @@ const CONFIG = {
     intro: {
       // 1920×1080 · 19.7초 · H.264 60fps · 반복 재생 (영상에 소리가 있지만 자동 재생 규칙 때문에 음소거로 재생)
       //   원본 edited_gentle_4k_loop(3840×2160 · 166MB)를 웹용으로 줄인 파일 (10Mbps · 25MB)
-      video: 'assets/videos/intro.mp4',
-      poster: 'assets/images/intro-poster.webp', // 영상 로딩 전 · 실패 시 표시 (아직 없음)
+      video: "assets/videos/intro.mp4",
+      poster: "assets/images/intro-poster.webp", // 영상 로딩 전 · 실패 시 표시 (아직 없음)
       // 히어로 (첫 화면) — 어두운 호텔 위에 금색 로고가 뜬 화면
-      heroBackground: 'assets/images/intro/hero-hotel.webp', // 1920×1080 · 어둡게 처리된 호텔 야경 (영상 첫 장면과 같은 호텔)
-      heroLogo: 'assets/images/intro/hero-logo.png',         // 1774×887 · 배경 투명 · 금색 'Year end Present Project' (위치는 layout.intro.heroLogo)
+      heroBackground: "assets/images/intro/hero-hotel.webp", // 1920×1080 · 어둡게 처리된 호텔 야경 (영상 첫 장면과 같은 호텔)
+      heroLogo: "assets/images/intro/hero-logo.png", // 1774×887 · 배경 투명 · 금색 'Year end Present Project' (위치는 layout.intro.heroLogo)
     },
     interior: {
       // 2816×1584 · 벽 · 천장 · 바닥 · 문틀 · 버튼 패널 · 1~16층 버튼이 모두 그려진 사진
       //          문이 있어야 할 자리는 초록색(크로마키)으로 비어 있고, 그 위를 문 이미지가 덮습니다.
       //          원본 '엘베_16층.png'(2816×1584 · 5.8MB)를 크기 그대로 WebP(품질 0.9 · 413KB)로 변환한 파일
-      background: 'assets/images/elevator/interior.webp',
-      behindDoor: 'assets/images/elevator/door-behind.webp', // 문 뒤 기본 전환 이미지 (아직 없음)
+      background: "assets/images/elevator/interior.webp",
+      behindDoor: "assets/images/elevator/door-behind.webp", // 문 뒤 기본 전환 이미지 (아직 없음)
       // 608×1621 · 문 한 짝 이미지. 같은 파일을 왼쪽 · 오른쪽 문에 각각 사용합니다.
-      doorLeft: 'assets/images/elevator/door.webp',
-      doorRight: 'assets/images/elevator/door.webp',
+      doorLeft: "assets/images/elevator/door.webp",
+      doorRight: "assets/images/elevator/door.webp",
       // 버튼 패널은 내부 사진에 포함되어 있으므로 별도 이미지가 없습니다.
       panel: null,
       // 1024×1024 · 배경 투명 · 숫자 없는 버튼.
@@ -86,7 +86,7 @@ const CONFIG = {
       //   (보관 위치: assets/images/elevator/button-default.webp)
       buttonDefault: null,
       // 1024×1024 · 배경 투명 · 테두리가 빛나는 버튼. 선택한 층 버튼 위에만 겹쳐 표시합니다.
-      buttonActive: 'assets/images/elevator/button-active.webp',
+      buttonActive: "assets/images/elevator/button-active.webp",
     },
   },
 
@@ -97,12 +97,12 @@ const CONFIG = {
   layout: {
     intro: {
       video: { x: 0, y: 0, w: 100, h: 100 }, // 기준: 장면 전체
-      hero: { x: 0, y: 0, w: 100, h: 100 },  // 기준: 장면 전체 (호텔 이미지가 이 상자를 꽉 채움)
+      hero: { x: 0, y: 0, w: 100, h: 100 }, // 기준: 장면 전체 (호텔 이미지가 이 상자를 꽉 채움)
       // 히어로 로고 (기준: 장면 전체) — 팀이 보내 준 완성 화면(호텔 + 로고, 1920×1080)에 투명 로고를 겹쳐 맞춘 값
       //   로고 이미지 1774×887 을 0.526배(933.1×466.6px)로, 왼쪽 위 (493, 217)px 에 배치
       //   → 글자 · 별 영역이 완성 화면의 로고(가로 650~1255 · 세로 240~652px)와 정확히 겹침
       heroLogo: { x: 25.677, y: 20.093, w: 48.6, h: 43.2 },
-      hit: { x: 0, y: 0, w: 100, h: 100 },   // 기준: 장면 전체 (화면 전체 클릭)
+      hit: { x: 0, y: 0, w: 100, h: 100 }, // 기준: 장면 전체 (화면 전체 클릭)
     },
 
     // 아래 값은 interior.webp(2816×1584) 원본 픽셀을 측정해 % 로 바꾼 값입니다.
@@ -141,22 +141,22 @@ const CONFIG = {
      ----------------------------------------------------------------------- */
   floorButtons: {
     rects: {
-      1: { x: 67.987, y: 69.287, w: 1.882, h: 3.346 },  // 중심 (1941.00, 1124.00)px
-      2: { x: 70.632, y: 69.255, w: 1.882, h: 3.346 },  // 중심 (2015.50, 1123.50)px
-      3: { x: 67.995, y: 64.773, w: 1.882, h: 3.346 },  // 중심 (1941.25, 1052.50)px
-      4: { x: 70.623, y: 64.757, w: 1.882, h: 3.346 },  // 중심 (2015.25, 1052.25)px
-      5: { x: 67.978, y: 60.259, w: 1.882, h: 3.346 },  // 중심 (1940.75, 981.00)px
-      6: { x: 70.65, y: 60.259, w: 1.882, h: 3.346 },   // 중심 (2016.00, 981.00)px
-      7: { x: 67.978, y: 55.713, w: 1.882, h: 3.346 },  // 중심 (1940.75, 909.00)px
-      8: { x: 70.659, y: 55.713, w: 1.882, h: 3.346 },  // 중심 (2016.25, 909.00)px
-      9: { x: 67.987, y: 51.136, w: 1.882, h: 3.346 },  // 중심 (1941.00, 836.50)px
+      1: { x: 67.987, y: 69.287, w: 1.882, h: 3.346 }, // 중심 (1941.00, 1124.00)px
+      2: { x: 70.632, y: 69.255, w: 1.882, h: 3.346 }, // 중심 (2015.50, 1123.50)px
+      3: { x: 67.995, y: 64.773, w: 1.882, h: 3.346 }, // 중심 (1941.25, 1052.50)px
+      4: { x: 70.623, y: 64.757, w: 1.882, h: 3.346 }, // 중심 (2015.25, 1052.25)px
+      5: { x: 67.978, y: 60.259, w: 1.882, h: 3.346 }, // 중심 (1940.75, 981.00)px
+      6: { x: 70.65, y: 60.259, w: 1.882, h: 3.346 }, // 중심 (2016.00, 981.00)px
+      7: { x: 67.978, y: 55.713, w: 1.882, h: 3.346 }, // 중심 (1940.75, 909.00)px
+      8: { x: 70.659, y: 55.713, w: 1.882, h: 3.346 }, // 중심 (2016.25, 909.00)px
+      9: { x: 67.987, y: 51.136, w: 1.882, h: 3.346 }, // 중심 (1941.00, 836.50)px
       10: { x: 70.659, y: 51.136, w: 1.882, h: 3.346 }, // 중심 (2016.25, 836.50)px
       11: { x: 67.987, y: 46.559, w: 1.882, h: 3.346 }, // 중심 (1941.00, 764.00)px
       12: { x: 70.668, y: 46.559, w: 1.882, h: 3.346 }, // 중심 (2016.50, 764.00)px
       13: { x: 67.987, y: 41.967, w: 1.882, h: 3.346 }, // 중심 (1941.00, 691.25)px
       14: { x: 70.659, y: 41.982, w: 1.882, h: 3.346 }, // 중심 (2016.25, 691.50)px
       15: { x: 67.995, y: 37.437, w: 1.882, h: 3.346 }, // 중심 (1941.25, 619.50)px
-      16: { x: 70.65, y: 37.421, w: 1.882, h: 3.346 },  // 중심 (2016.00, 619.25)px
+      16: { x: 70.65, y: 37.421, w: 1.882, h: 3.346 }, // 중심 (2016.00, 619.25)px
     },
 
     // button-active.webp(1024×1024) 안에서 버튼 원이 차지하는 영역 (이미지 기준 %)
@@ -183,7 +183,7 @@ const CONFIG = {
     fallbackMargin: 300,
 
     // 공통 페이드 (임시 전환에 사용)
-    fade: { duration: 600, easing: 'ease' },
+    fade: { duration: 600, easing: "ease" },
 
     // Scene 01 · 히어로 (첫 화면) — 아래 순서대로 진행되고, 끝나면 영상만 반복 재생됩니다.
     //   ① 어두운 호텔 이미지 (delay)
@@ -211,41 +211,48 @@ const CONFIG = {
     // Scene 02 · 공간 진입 (인트로 → 엘리베이터 내부)
     entrance: {
       duration: 1000,
-      scale: 2.5,     // 1배 → 2.5배
-      blur: 12,       // 0px → 12px
-      originX: 50,    // 확대 중심 X (%)
-      originY: 50,    // 확대 중심 Y (%)
-      easing: 'cubic-bezier(0.5, 0, 0.75, 0)',
-      fadeEasing: 'ease-in',
+      scale: 2.5, // 1배 → 2.5배
+      blur: 12, // 0px → 12px
+      originX: 50, // 확대 중심 X (%)
+      originY: 50, // 확대 중심 Y (%)
+      easing: "cubic-bezier(0.5, 0, 0.75, 0)",
+      fadeEasing: "ease-in",
     },
 
     // Scene 05 · 문 열림
     door: {
       duration: 1200,
-      travel: 100,    // 문 이동 거리 (문 한 짝 너비 대비 %)
-      delay: 300,     // 층 선택 표시 후 문이 움직이기 시작할 때까지
-      easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+      travel: 100, // 문 이동 거리 (문 한 짝 너비 대비 %)
+      delay: 300, // 층 선택 표시 후 문이 움직이기 시작할 때까지
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
     },
 
     // Scene 05 → 06 · 문 안으로 빨려 들어가기
     // 문이 열리는 동안 카메라가 문 중심을 향해 점점 빨라지며 전진(확대)하고,
     // 후반에 블러 · 마지막에 페이드되며 선택한 층의 웹사이트로 이동합니다.
     dive: {
-      duration: 1600,   // 전진 시간 (ms)
-      overlap: 500,     // 문이 다 열리기 이 시간(ms) 전에 전진 시작 (0 = 다 열린 뒤 시작)
-      scale: 'auto',    // 'auto' = 문 영역이 화면을 가득 채우는 배율 × overshoot (현재 약 4.66 × 1.35 ≈ 6.29배)
-      overshoot: 1.35,  // 1보다 크면 문틀을 지나 문 안쪽까지 들어감
-      originX: 'auto',  // 확대 중심 X (%) · 'auto' = 사진 분석으로 잡은 문 영역(layout.interior.door)의 중심
-      originY: 'auto',  // 확대 중심 Y (%) · 'auto' = 문 영역 중심
-      blur: 8,          // 후반(전진 시간의 절반 이후)에 더해지는 블러 (px)
+      duration: 1600, // 전진 시간 (ms)
+      overlap: 500, // 문이 다 열리기 이 시간(ms) 전에 전진 시작 (0 = 다 열린 뒤 시작)
+      scale: "auto", // 'auto' = 문 영역이 화면을 가득 채우는 배율 × overshoot (현재 약 4.66 × 1.35 ≈ 6.29배)
+      overshoot: 1.35, // 1보다 크면 문틀을 지나 문 안쪽까지 들어감
+      originX: "auto", // 확대 중심 X (%) · 'auto' = 사진 분석으로 잡은 문 영역(layout.interior.door)의 중심
+      originY: "auto", // 확대 중심 Y (%) · 'auto' = 문 영역 중심
+      blur: 8, // 후반(전진 시간의 절반 이후)에 더해지는 블러 (px)
       fadeDuration: 450, // 마지막에 화면이 사라지는 시간 (전진이 끝나는 순간 함께 끝남)
-      easing: 'cubic-bezier(0.32, 0, 0.67, 0)', // 천천히 출발 → 점점 빨라짐 (빨려 들어가는 느낌)
+      easing: "cubic-bezier(0.32, 0, 0.67, 0)", // 천천히 출발 → 점점 빨라짐 (빨려 들어가는 느낌)
     },
 
     // OS의 '동작 줄이기(prefers-reduced-motion)' 설정 시 덮어쓰는 값
     reduced: {
       fade: { duration: 200 },
-      introHero: { logoDuration: 300, logoScale: 1, logoBlur: 0, logoOutBlur: 0, duration: 600, blur: 0 }, // 확대 · 블러 없이 페이드만
+      introHero: {
+        logoDuration: 300,
+        logoScale: 1,
+        logoBlur: 0,
+        logoOutBlur: 0,
+        duration: 600,
+        blur: 0,
+      }, // 확대 · 블러 없이 페이드만
       entrance: { duration: 250, scale: 1, blur: 0 },
       door: { duration: 0, delay: 150 },
       dive: { duration: 300, overlap: 0, scale: 1, blur: 0, fadeDuration: 300 }, // 확대 없이 페이드만

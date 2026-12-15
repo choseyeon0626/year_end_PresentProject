@@ -32,10 +32,26 @@
 }
 
 /* 레이어 좌표 변수 — 상속되지 않도록 등록 (중첩 레이어가 부모 좌표를 물려받지 않게) */
-@property --layer-x { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --layer-y { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --layer-w { syntax: '<number>'; inherits: false; initial-value: 100; }
-@property --layer-h { syntax: '<number>'; inherits: false; initial-value: 100; }
+@property --layer-x {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --layer-y {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --layer-w {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 100;
+}
+@property --layer-h {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 100;
+}
 
 /* -------------------------------------------------------------------------
    기본 초기화

@@ -13,18 +13,19 @@
    ========================================================================= */
 
 (function () {
-  'use strict';
+  "use strict";
 
   /* ---------------------------------------------------------------------
      DOM
      --------------------------------------------------------------------- */
   const qs = (selector, scope) => (scope || document).querySelector(selector);
-  const qsa = (selector, scope) => Array.from((scope || document).querySelectorAll(selector));
+  const qsa = (selector, scope) =>
+    Array.from((scope || document).querySelectorAll(selector));
 
   /** 'a.b.c' 형태의 키로 객체 안의 값을 읽습니다. */
   function getPath(obj, path) {
     return String(path)
-      .split('.')
+      .split(".")
       .reduce((acc, key) => (acc == null ? undefined : acc[key]), obj);
   }
 
@@ -34,10 +35,12 @@
   }
 
   /** config.js 의 CONFIG (const 전역은 window 속성이 아니므로 직접 확인) */
-  const getConfig = () => (typeof CONFIG !== 'undefined' ? CONFIG : {});
+  const getConfig = () => (typeof CONFIG !== "undefined" ? CONFIG : {});
 
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms || 0)));
-  const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  const wait = (ms) =>
+    new Promise((resolve) => setTimeout(resolve, Math.max(0, ms || 0)));
+  const nextFrame = () =>
+    new Promise((resolve) => requestAnimationFrame(() => resolve()));
 
   /* ---------------------------------------------------------------------
      좌표 (단위 %)
@@ -46,14 +49,15 @@
   const round = (n) => Math.round(Number(n) * 100) / 100;
 
   function rectText(rect) {
-    if (!rect) return '';
+    if (!rect) return "";
     return `x ${round(rect.x)} · y ${round(rect.y)} · w ${round(rect.w)} · h ${round(rect.h)}`;
   }
 
   function applyRect(el, rect) {
     if (!el || !rect) return;
-    ['x', 'y', 'w', 'h'].forEach((key) => {
-      if (typeof rect[key] === 'number') el.style.setProperty(`--layer-${key}`, rect[key]);
+    ["x", "y", "w", "h"].forEach((key) => {
+      if (typeof rect[key] === "number")
+        el.style.setProperty(`--layer-${key}`, rect[key]);
     });
     el.dataset.rectText = rectText(rect);
   }
@@ -65,16 +69,16 @@
        is-fallback : 영상 실패 → 포스터 이미지로 대체
        is-missing  : 파일 없음 → 회색 플레이스홀더 (common.css)
      --------------------------------------------------------------------- */
-  const MEDIA_STATES = ['is-loaded', 'is-fallback', 'is-missing'];
-  const basename = (path) => (path ? String(path).split('/').pop() : '');
+  const MEDIA_STATES = ["is-loaded", "is-fallback", "is-missing"];
+  const basename = (path) => (path ? String(path).split("/").pop() : "");
 
   function setMediaState(el, state, src) {
     el.classList.remove(...MEDIA_STATES);
     if (state) el.classList.add(`is-${state}`);
-    el.dataset.mediaState = state || 'pending';
-    el.dataset.mediaSrc = src || '';
-    el.dataset.mediaFile = basename(src) || '경로 미지정';
-    emit('mediastate', { el, state: state || 'pending', src: src || '' });
+    el.dataset.mediaState = state || "pending";
+    el.dataset.mediaSrc = src || "";
+    el.dataset.mediaFile = basename(src) || "경로 미지정";
+    emit("mediastate", { el, state: state || "pending", src: src || "" });
   }
 
   /** 이미지 파일이 존재하는지 확인 (같은 경로는 한 번만 확인) */
@@ -89,7 +93,7 @@
           img.onload = () => resolve(true);
           img.onerror = () => resolve(false);
           img.src = src;
-        })
+        }),
       );
     }
     return probeCache.get(src);
@@ -105,9 +109,9 @@
   function bindMedia(el, src, options) {
     const opts = options || {};
     const token = (el._mediaToken = (el._mediaToken || 0) + 1);
-    const video = qs('video', el);
-    const img = qs('img:not([data-media-fallback])', el);
-    const fallbackImg = qs('img[data-media-fallback]', el);
+    const video = qs("video", el);
+    const img = qs("img:not([data-media-fallback])", el);
+    const fallbackImg = qs("img[data-media-fallback]", el);
 
     setMediaState(el, null, src);
 
@@ -116,13 +120,13 @@
       const done = (state, usedSrc) => {
         if (settled) return;
         settled = true;
-        if (el._mediaToken !== token) return resolve('stale'); // 그 사이 다른 경로로 교체됨
+        if (el._mediaToken !== token) return resolve("stale"); // 그 사이 다른 경로로 교체됨
         setMediaState(el, state, usedSrc);
         resolve(state);
       };
 
       if (!src) {
-        done('missing', '');
+        done("missing", "");
         return;
       }
 
@@ -131,12 +135,12 @@
         if (fallbackImg) fallbackImg.hidden = true;
 
         const cleanup = () => {
-          video.removeEventListener('loadeddata', onReady);
-          video.removeEventListener('error', onError);
+          video.removeEventListener("loadeddata", onReady);
+          video.removeEventListener("error", onError);
         };
         const onReady = () => {
           cleanup();
-          done('loaded', src);
+          done("loaded", src);
         };
         const onError = () => {
           cleanup();
@@ -145,15 +149,15 @@
             if (ok && fallbackImg) {
               fallbackImg.src = opts.poster;
               fallbackImg.hidden = false;
-              done('fallback', opts.poster);
+              done("fallback", opts.poster);
             } else {
-              done('missing', src);
+              done("missing", src);
             }
           });
         };
 
-        video.addEventListener('loadeddata', onReady);
-        video.addEventListener('error', onError);
+        video.addEventListener("loadeddata", onReady);
+        video.addEventListener("error", onError);
         video.muted = true;
         video.defaultMuted = true;
         if (opts.poster) video.poster = opts.poster;
@@ -162,13 +166,13 @@
       }
 
       if (img) {
-        img.onload = () => done('loaded', src);
-        img.onerror = () => done('missing', src);
+        img.onload = () => done("loaded", src);
+        img.onerror = () => done("missing", src);
         img.src = src;
         return;
       }
 
-      done('missing', src);
+      done("missing", src);
     });
   }
 
@@ -187,49 +191,52 @@
     const duration = Number(opts.duration) || 0;
     const config = getConfig();
     const margin =
-      typeof opts.margin === 'number'
+      typeof opts.margin === "number"
         ? opts.margin
         : (config.motion && config.motion.fallbackMargin) || 300;
 
     return new Promise((resolve) => {
       if (!el || duration <= 0) {
-        requestAnimationFrame(() => resolve('instant'));
+        requestAnimationFrame(() => resolve("instant"));
         return;
       }
       let settled = false;
       const finish = (how) => {
         if (settled) return;
         settled = true;
-        el.removeEventListener('transitionend', onEnd);
-        el.removeEventListener('transitioncancel', onCancel);
+        el.removeEventListener("transitionend", onEnd);
+        el.removeEventListener("transitioncancel", onCancel);
         clearTimeout(timer);
         resolve(how);
       };
-      const matches = (e) => e.target === el && (!opts.property || e.propertyName === opts.property);
-      const onEnd = (e) => matches(e) && finish('event');
-      const onCancel = (e) => matches(e) && finish('cancel');
-      el.addEventListener('transitionend', onEnd);
-      el.addEventListener('transitioncancel', onCancel);
-      const timer = setTimeout(() => finish('timeout'), duration + margin);
+      const matches = (e) =>
+        e.target === el && (!opts.property || e.propertyName === opts.property);
+      const onEnd = (e) => matches(e) && finish("event");
+      const onCancel = (e) => matches(e) && finish("cancel");
+      el.addEventListener("transitionend", onEnd);
+      el.addEventListener("transitioncancel", onCancel);
+      const timer = setTimeout(() => finish("timeout"), duration + margin);
     });
   }
 
   /** 전환 효과 없이 즉시 상태를 바꿉니다. (초기화 시 사용) */
   function withoutTransition(el, fn) {
     if (!el) return;
-    el.classList.add('no-transition');
+    el.classList.add("no-transition");
     try {
       fn();
     } finally {
       reflow(el);
-      el.classList.remove('no-transition');
+      el.classList.remove("no-transition");
     }
   }
 
   /* ---------------------------------------------------------------------
      애니메이션 설정 · 동작 줄이기(prefers-reduced-motion)
      --------------------------------------------------------------------- */
-  const reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const reducedQuery = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
   let reducedOverride = null; // null = OS 설정을 따름 (개발 모드에서 강제 가능)
 
   function isReducedMotion() {
@@ -244,12 +251,20 @@
 
   function setReducedMotionOverride(value) {
     reducedOverride = value === null ? null : !!value;
-    emit('motionchange', { reduced: isReducedMotion(), override: reducedOverride });
+    emit("motionchange", {
+      reduced: isReducedMotion(),
+      override: reducedOverride,
+    });
   }
 
   if (reducedQuery) {
-    const onChange = () => emit('motionchange', { reduced: isReducedMotion(), override: reducedOverride });
-    if (reducedQuery.addEventListener) reducedQuery.addEventListener('change', onChange);
+    const onChange = () =>
+      emit("motionchange", {
+        reduced: isReducedMotion(),
+        override: reducedOverride,
+      });
+    if (reducedQuery.addEventListener)
+      reducedQuery.addEventListener("change", onChange);
     else if (reducedQuery.addListener) reducedQuery.addListener(onChange);
   }
 
@@ -257,14 +272,15 @@
   function motion(group) {
     const all = getConfig().motion || {};
     const base = all[group] || {};
-    const reduced = isReducedMotion() && all.reduced ? all.reduced[group] || {} : {};
+    const reduced =
+      isReducedMotion() && all.reduced ? all.reduced[group] || {} : {};
     return Object.assign({}, base, reduced);
   }
 
   /* ---------------------------------------------------------------------
      공통 이벤트 — document 에 'yepp:이름' CustomEvent 로 전달됩니다.
      --------------------------------------------------------------------- */
-  const PREFIX = 'yepp:';
+  const PREFIX = "yepp:";
 
   function on(name, handler) {
     const listener = (e) => handler(e.detail || {}, e);
@@ -273,7 +289,9 @@
   }
 
   function emit(name, detail) {
-    document.dispatchEvent(new CustomEvent(PREFIX + name, { detail: detail || {} }));
+    document.dispatchEvent(
+      new CustomEvent(PREFIX + name, { detail: detail || {} }),
+    );
   }
 
   /* ---------------------------------------------------------------------
@@ -282,17 +300,17 @@
 
   /** 상대 경로인지 확인 (http:, file:, C:, / 로 시작하는 경로는 false) */
   function isRelativePath(path) {
-    if (typeof path !== 'string' || !path.trim()) return false;
+    if (typeof path !== "string" || !path.trim()) return false;
     if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(path)) return false;
-    if (path.startsWith('/') || path.startsWith('\\')) return false;
+    if (path.startsWith("/") || path.startsWith("\\")) return false;
     return true;
   }
 
   /** 스크린리더 안내 (index.html 의 #live-region) */
   function announce(message) {
-    const region = document.getElementById('live-region');
+    const region = document.getElementById("live-region");
     if (!region || !message) return;
-    region.textContent = '';
+    region.textContent = "";
     requestAnimationFrame(() => {
       region.textContent = message;
     });

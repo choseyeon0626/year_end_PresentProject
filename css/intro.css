@@ -57,7 +57,8 @@
    로고 상자의 가운데를 기준으로 커졌다 작아지므로 착지 위치는 항상 config 의 heroLogo 좌표 */
 .intro-hero.is-logo-in .intro-hero-logo {
   opacity: 1;
-  animation: intro-hero-bam calc(var(--intro-hero-logo-duration, 700) * 1ms) linear backwards;
+  animation: intro-hero-bam calc(var(--intro-hero-logo-duration, 700) * 1ms)
+    linear backwards;
 }
 
 @keyframes intro-hero-bam {
@@ -128,5 +129,6 @@
   transition:
     transform var(--entrance-duration, 1000ms) var(--entrance-easing, ease-in),
     filter var(--entrance-duration, 1000ms) var(--entrance-easing, ease-in),
-    opacity var(--entrance-duration, 1000ms) var(--entrance-fade-easing, ease-in);
+    opacity var(--entrance-duration, 1000ms)
+      var(--entrance-fade-easing, ease-in);
 }

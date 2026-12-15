@@ -25,8 +25,14 @@
   --vp-h: 100vh;
 
   /* contain: 장면 전체가 보이도록 */
-  --box-w: min(var(--vp-w), calc(var(--vp-h) * var(--stage-w) / var(--stage-h)));
-  --box-h: min(var(--vp-h), calc(var(--vp-w) * var(--stage-h) / var(--stage-w)));
+  --box-w: min(
+    var(--vp-w),
+    calc(var(--vp-h) * var(--stage-w) / var(--stage-h))
+  );
+  --box-h: min(
+    var(--vp-h),
+    calc(var(--vp-w) * var(--stage-h) / var(--stage-w))
+  );
 
   position: absolute;
   left: calc((var(--vp-w) - var(--box-w)) / 2);
@@ -45,8 +51,14 @@
 
 /* cover: 화면을 가득 채우고 넘치는 부분은 잘림 (config.js stage.fit) */
 html[data-stage-fit="cover"] .stage {
-  --box-w: max(var(--vp-w), calc(var(--vp-h) * var(--stage-w) / var(--stage-h)));
-  --box-h: max(var(--vp-h), calc(var(--vp-w) * var(--stage-h) / var(--stage-w)));
+  --box-w: max(
+    var(--vp-w),
+    calc(var(--vp-h) * var(--stage-w) / var(--stage-h))
+  );
+  --box-h: max(
+    var(--vp-h),
+    calc(var(--vp-w) * var(--stage-h) / var(--stage-w))
+  );
 }
 
 /* -------------------------------------------------------------------------
@@ -128,7 +140,12 @@ html.is-debug.show-labels .scene [data-debug-label]::after {
   top: 0;
   z-index: 5;
   padding: 2px 6px;
-  font: 500 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font:
+    500 11px/1.35 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
   color: #ffffff;
   background: rgba(0, 0, 0, 0.75);
   white-space: pre;
@@ -164,7 +181,12 @@ html.is-debug.show-labels .scene .media.is-missing::before {
   align-items: center;
   justify-content: center;
   padding: 4px;
-  font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font:
+    500 11px/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
   color: rgba(255, 255, 255, 0.9);
   text-align: center;
   white-space: pre-wrap;
@@ -173,12 +195,16 @@ html.is-debug.show-labels .scene .media.is-missing::before {
 }
 
 /* 장면 전체 배경은 가운데 대신 위쪽에 표시 (가운데의 문 · 클릭 영역과 겹치지 않게) */
-html.is-debug.show-labels .scene .media.is-missing[data-debug-ph="top"]::before {
+html.is-debug.show-labels
+  .scene
+  .media.is-missing[data-debug-ph="top"]::before {
   align-items: flex-start;
   padding-top: 9%;
 }
 
-html.is-debug.show-labels .scene .media.is-missing[data-debug-ph="none"]::before {
+html.is-debug.show-labels
+  .scene
+  .media.is-missing[data-debug-ph="none"]::before {
   content: none;
 }
 
@@ -194,7 +220,12 @@ html.is-debug.show-labels .scene .media.is-missing[data-debug-ph="none"]::before
   max-height: calc(100vh - 24px);
   overflow: auto;
   padding: 8px 10px 10px;
-  font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font:
+    11px/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
   color: #f2f2f2;
   background: rgba(14, 14, 14, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.2);
