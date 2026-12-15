@@ -26,7 +26,7 @@
 const PROJECTS = [
   { floor: 1,  id: 'floor01', client: '곽연서', designer: '최예린', path: 'https://yrdiary.netlify.app/', heroColor: '#fff3f8', preview: null, confirmed: true },
   { floor: 2,  id: 'floor02', client: '곽연서', designer: '최예린', path: 'https://tickle-6honemzh.manus.space/', heroColor: '#ffffff', preview: null, confirmed: true },
-  { floor: 3,  id: 'floor03', client: '박지우(여)', designer: '최인서', path: 'https://candid-gaufre-4bc56c.netlify.app', heroColor: '#fbf7f0', preview: null, confirmed: true },
+  { floor: 3,  id: 'floor03', client: '박지우(여)', designer: '최인서', path: 'https://6b215bb35c8f2c7c7c2cddef--astounding-nougat-faff91.netlify.app/', heroColor: '#fbf7f0', preview: null, confirmed: true },
   { floor: 4,  id: 'floor04', client: '최인서', designer: '문연경', path: 'https://bespoke-fenglisu-a29647.netlify.app', heroColor: '#0a0d11', preview: null, confirmed: true },
   { floor: 5,  id: 'floor05', client: '진어진', designer: '곽연서', path: 'https://ys-08.github.io/2601_Yeonseo-Mzip/', heroColor: '#ffffff', preview: null, confirmed: true },
   { floor: 6,  id: 'floor06', client: '국다인', designer: '이연경', path: 'https://claude.ai/artifact/P3AuutauiadA9qtDRY6E4S', heroColor: '#0d1123', preview: null, confirmed: true },
