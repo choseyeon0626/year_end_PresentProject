@@ -19,6 +19,14 @@
 - 개발 모드(레이어 테두리 · 좌표 · 테스트 패널)는 **현재 꺼져 있어** 사이트에 개발 정보가 보이지 않습니다. 켜는 방법은 아래 '개발 모드' 참고
 - 인트로를 건너뛰고 엘리베이터 내부로 바로 진입: `index.html?scene=interior`
 
+### 배포 (GitHub Pages)
+
+- 주소: https://choseyeon0626.github.io/year_end_PresentProject/ (`main` 에 병합되면 자동 배포)
+- **배포 전에 `index.html` 의 버전 값(`?v=…`)을 새 값으로 바꿉니다.** CSS 4곳 · JS 6곳, 모두 같은 값으로 (예: `?v=20261216` → `?v=20261217`, 찾아 바꾸기로 한 번에)
+  - GitHub Pages 는 파일을 브라우저에 10분 동안 저장(캐시)합니다. 값을 그대로 두면 배포 직후 새 `index.html` 과 예전 JS · CSS 가 섞여 **화면이 회색으로 멈출 수 있습니다.**
+  - 이미지 · 영상 주소에는 `js/config.js?v=…` 의 값이 자동으로 붙습니다(`common.js` → `utils.versioned`). 같은 이름으로 사진을 바꿔도 예전 사진이 보이지 않습니다.
+- 그래도 예전 화면이 보이면 **Cmd + Shift + R**(Windows: Ctrl + Shift + R)로 강력 새로고침하거나 10분 뒤 다시 엽니다.
+
 ### 사용자 흐름
 
 ```
@@ -312,7 +320,11 @@ Scene 01 인트로              Scene 04 내부 (장면 전체가 '문 안으로
 <a href="../index.html?scene=interior">메인으로 돌아가기</a>
 ```
 
-※ 지금 16개 사이트는 모두 저장소 밖에 배포되어 있어 위 상대 경로로는 돌아올 수 없습니다. 외부 사이트에 링크를 넣으려면 메인 허브의 배포 주소 뒤에 `?scene=interior` 를 붙여 쓰면 됩니다. (메인 배포 주소가 정해지면 여기에 적기)
+※ 지금 16개 사이트는 모두 저장소 밖에 배포되어 있어 위 상대 경로로는 돌아올 수 없습니다. 외부 사이트에는 메인 허브 배포 주소에 `?scene=interior` 를 붙인 아래 주소를 넣으면 됩니다.
+
+```html
+<a href="https://choseyeon0626.github.io/year_end_PresentProject/?scene=interior">메인으로 돌아가기</a>
+```
 
 `?scene=interior` 가 붙으면 메인은 인트로를 건너뛰고 엘리베이터 내부로 진입하며 선택 층 · 문 위치 · 애니메이션 · 클릭 잠금 · 전환 효과를 모두 초기화합니다.
 브라우저 뒤로 가기로 돌아와도 같은 상태로 복귀합니다. (이동 직전에 메인 주소를 `?scene=interior` 로 바꿔 둠)
@@ -387,6 +399,7 @@ YEPP.registerTransition('entrance', async ({ fromEl, toEl }) => {
 | `applyRect(el, {x,y,w,h})` | 요소에 % 좌표 적용 |
 | `bindMedia(el, src, { poster })` | `.media` 안 `<img>`/`<video>` 에 리소스 연결, 없으면 플레이스홀더 |
 | `probeImage(src)` | 이미지 존재 여부 확인 (Promise&lt;boolean&gt;) |
+| `versioned(src)` | 리소스 주소에 배포 버전(`?v=…`, `index.html` 의 `js/config.js?v=` 값)을 붙임. 직접 `img.src` 를 넣을 때 사용 |
 | `waitForTransition(el, { property, duration })` | `transitionend` 대기 + 대체 타이머 |
 | `withoutTransition(el, fn)` | 전환 효과 없이 즉시 상태 변경 |
 | `wait(ms)`, `nextFrame()`, `reflow(el)` | 타이밍 보조 |
@@ -434,7 +447,6 @@ YEPP.registerTransition('entrance', async ({ fromEl, toEl }) => {
 - 인트로 영상 오른쪽 아래에 생성 도구 워터마크(✦)가 보이는 구간이 있음 → 최종 영상에서 제거 필요 (코드로 가리지 않음)
 - 문 뒤 공간은 지금 층별 히어로 색으로 채움. 사이트 디자인이 바뀌면 `heroColor` 를 다시 측정해야 함
 - 히어로 색이 애매한 층: 3층(크림 배경 vs 흰 표), 7층(흰 바탕 vs 왼쪽 연한 하늘색 히어로), 9층(위쪽 그라데이션 띠 vs 거의 흰 바탕), 13층(왼쪽 크림 vs 오른쪽 연두) → 지금은 첫 화면에서 가장 넓은 색을 씀. 다른 색을 원하면 `heroColor` 만 바꾸면 됨
-- 메인 허브의 배포 주소 (개별 사이트에 '메인으로 돌아가기' 링크를 넣으려면 필요)
 - 선택한 버튼의 활성 이미지에는 숫자가 없어, 선택 순간 사진 속 층 숫자가 가려짐 → 숫자가 있는 활성 이미지 또는 빛나는 테두리만 있는 이미지가 필요한지 결정
 - 문 열림 연출: 지금은 문 이미지 두 짝을 코드로 좌우로 밀어 열고, 이어서 문 중심으로 확대(카메라 전진)함. 이후 규칙 문서(문을 코드로 움직이지 않고 문 쪽 확대 → 전환 영상 → 영상 종료 후 이동)로 바꿀지 결정. 전환 영상이 오면 적용 가능
 - 문 이미지(`door.webp`) 오른쪽 아래에 생성 도구 워터마크(✦)가 보임 → 최종 리소스에서 제거 필요 (내부 사진은 새 파일에서 제거됨)
