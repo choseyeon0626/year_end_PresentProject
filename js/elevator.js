@@ -21,6 +21,7 @@
   let busy = false;
   let runToken = 0; // 초기화되면 진행 중이던 문 열림 흐름을 무효화
   let previewing = false; // 개발 모드 '확대 끝 화면' 미리보기 중
+  let entryColor = ''; // 선택한 층 사이트의 히어로 색 (projects.js heroColor)
 
   /* =======================================================================
      초기화
@@ -218,8 +219,8 @@
     utils.announce(`${floor}층`);
     events.emit('floorselect', { floor, project: entry.project });
 
-    // 문 뒤 이미지: 층별 preview 가 있으면 사용, 없으면 기본 문 뒤 이미지
-    setBehind(entry.project.preview);
+    // 문 뒤 공간: 층별 preview 이미지 > 이동할 사이트의 히어로 색 > 기본 문 뒤 이미지
+    setBehind(entry.project);
 
     const m = YEPP.motion('door');
     await utils.wait(m.delay);
@@ -299,6 +300,14 @@
     applyDiveVars(p);
     utils.reflow(dom.scene);
     dom.scene.classList.add('is-diving');
+    // 장면이 사라지며 드러나는 바탕(화면 전체)도 히어로 색으로 → 그 색 그대로 다음 사이트로 넘어감
+    if (entryColor) {
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty('--entry-color', entryColor);
+      rootStyle.setProperty('--entry-fade-delay', `${p.duration - p.fadeDuration}ms`);
+      rootStyle.setProperty('--entry-fade-duration', `${p.fadeDuration}ms`);
+      document.documentElement.classList.add('is-entry-fill');
+    }
     events.emit('divestart', { params: p });
     // 페이드(opacity)는 전진이 끝나는 순간 함께 끝남 → 이 시점을 종료로 봄
     const property = p.fadeDuration > 0 ? 'opacity' : 'transform';
@@ -324,14 +333,38 @@
     events.emit('divepreview', { on: false });
   }
 
-  function setBehind(preview) {
+  /** projects.js heroColor — #rgb / #rrggbb 만 사용 (잘못된 값이면 색 없이 기본 이미지) */
+  function heroColorOf(project) {
+    const value = project && typeof project.heroColor === 'string' ? project.heroColor.trim() : '';
+    return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : '';
+  }
+
+  /**
+   * 문 뒤 공간 채우기 (project 가 없으면 기본 상태로)
+   * 우선순위: 층별 preview 이미지 > 이동할 사이트의 히어로 색(heroColor) > 기본 문 뒤 이미지 > 회색
+   */
+  function setBehind(project) {
+    const preview = project && project.preview;
+    entryColor = heroColorOf(project);
+    if (entryColor) dom.behind.style.setProperty('--hero-color', entryColor);
+    else dom.behind.style.removeProperty('--hero-color');
+    dom.behind.classList.toggle('has-hero-color', !!entryColor);
+
     const fallback = CONFIG.assets.interior.behindDoor;
-    const src = preview || fallback;
-    if (dom.behind.dataset.mediaSrc === src) return; // 이미 같은 이미지
+    // 히어로 색이 있으면 기본 문 뒤 이미지는 쓰지 않음 (빈 경로 → 이미지 숨김, 색만 보임)
+    const src = preview || (entryColor ? '' : fallback);
+    if (dom.behind.dataset.mediaSrc === src) return; // 이미 같은 상태
     utils.bindMedia(dom.behind, src).then((state) => {
-      // 미리보기 이미지가 없으면 기본 문 뒤 이미지로
-      if (state === 'missing' && preview && preview !== fallback) utils.bindMedia(dom.behind, fallback);
+      // 미리보기 이미지가 없으면 히어로 색(있을 때) 또는 기본 문 뒤 이미지로
+      if (state === 'missing' && preview && !entryColor && preview !== fallback) utils.bindMedia(dom.behind, fallback);
     });
+  }
+
+  /** 진입 마지막 화면 색 되돌리기 */
+  function clearEntryFill() {
+    const root = document.documentElement;
+    root.classList.remove('is-entry-fill');
+    ['--entry-color', '--entry-fade-delay', '--entry-fade-duration'].forEach((name) => root.style.removeProperty(name));
   }
 
   /* =======================================================================
@@ -352,6 +385,7 @@
       hit.classList.remove('is-selected');
       light.classList.remove('is-active');
     });
+    clearEntryFill();
     setBehind(null);
   }
 
