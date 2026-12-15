@@ -67,7 +67,7 @@
       Object.keys(values).forEach((key) => {
         const value = values[key];
         const css = typeof value === 'number' ? `${value}${CSS_UNITS[key] || ''}` : String(value);
-        root.style.setProperty(`--${group}-${kebab(key)}`, css);
+        root.style.setProperty(`--${kebab(group)}-${kebab(key)}`, css); // 예) introHero.logoScale → --intro-hero-logo-scale
       });
     });
   }

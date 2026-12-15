@@ -28,19 +28,37 @@
            Scene 02 · 공간 진입 전환은 이 장면 전체에 적용됩니다.
            ============================================================= -->
       <section class="scene intro-scene" id="scene-intro" data-scene="intro" aria-label="인트로">
-        <!-- L01 배경 영상 -->
+        <!-- L01 배경 영상 — 히어로가 흐려질 때 처음부터 재생 (intro.js 가 재생 시점을 정하므로 autoplay 없음) -->
         <div class="layer media intro-video-layer"
              data-layer="L01 인트로 영상"
              data-rect="intro.video"
              data-asset="intro.video"
              data-poster-asset="intro.poster">
-          <video class="intro-video" autoplay muted loop playsinline preload="auto"
+          <video class="intro-video" muted loop playsinline preload="auto"
                  disablepictureinpicture disableremoteplayback
                  tabindex="-1" aria-hidden="true"></video>
           <img class="intro-poster" data-media-fallback alt="" draggable="false" hidden>
         </div>
-        <!-- L02 공간 · 오브젝트 이미지 (필요 시 추가) -->
-        <div class="layer layer-slot" data-layer="L02 오브젝트 이미지"></div>
+        <!-- L02 히어로 (첫 화면) — 어두운 호텔 → 호텔 위에 로고 '빰!' → 호텔 + 로고가 함께 흐려지며 L01 영상이 드러남
+             순서 · 시간은 intro.js / config.js motion.introHero -->
+        <div class="layer intro-hero"
+             data-layer="L02 히어로"
+             data-rect="intro.hero"
+             data-debug-pos="none">
+          <!-- L02-1 히어로 배경 (호텔) -->
+          <div class="layer media intro-hero-bg"
+               data-layer="L02-1 히어로 배경"
+               data-asset="intro.heroBackground">
+            <img alt="" draggable="false">
+          </div>
+          <!-- L02-2 히어로 로고 (배경 투명 · 호텔 위 위치는 config.js layout.intro.heroLogo) -->
+          <div class="layer media intro-hero-logo"
+               data-layer="L02-2 히어로 로고"
+               data-rect="intro.heroLogo"
+               data-asset="intro.heroLogo">
+            <img alt="Year end Present Project" draggable="false">
+          </div>
+        </div>
         <!-- L03 움직이는 이미지 요소 (필요 시 추가) -->
         <div class="layer layer-slot" data-layer="L03 움직이는 요소"></div>
         <!-- L04 클릭 영역: 화면 전체 -->
