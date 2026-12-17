@@ -306,17 +306,17 @@ Scene 01 인트로              Scene 04 내부 (장면 전체가 '문 안으로
 | 1 | 곽연서 | 최예린 | <https://yrdiarywithnav.netlify.app/> | `#fff1f8` |
 | 2 | 곽연서 | 최예린 | <https://tickle-6honemzh.manus.space/> | `#ffffff` |
 | 3 | 박지우(여) | 최인서 | <https://6b215bb35c8f2c7c7c2cddef--astounding-nougat-faff91.netlify.app/> | `#ded0c2` |
-| 4 | 최인서 | 문연경 | <https://bespoke-fenglisu-a29647.netlify.app> | `#0a0d11` |
+| 4 | 최인서 | 문연경 | <https://stellular-hotteok-3c5d89.netlify.app> | `#0a0d11` |
 | 5 | 진어진 | 곽연서 | <https://ys-08.github.io/2601_Yeonseo-Mzip/> | `#ffffff` |
 | 6 | 국다인 | 이연경 | <https://lucent-melomakarona-b1bfcb.netlify.app/#scrapbook> | `#fbf0dc` |
-| 7 | 윤수아 | 박지우(여) | <https://silver-gnome-5ecda3.netlify.app> | `#ffffff` |
+| 7 | 윤수아 | 박지우(여) | <https://incomparable-strudel-524218.netlify.app> | `#ffffff` |
 | 8 | 조세연 | 조은지 | <https://clever-basbousa-b46b67.netlify.app/> | `#d89488` |
 | 9 | 박지우(남) | 강지윤 | <https://magenta-cobbler-b7756e.netlify.app/> | `#fafafa` |
 | 10 | 안이현 | 조세연 | <https://choseyeon0626.github.io/2514_project/> | `#faf9f7` |
 | 11 | 강지윤 | 박지우(남) | <https://deluxe-brioche-9cf75d.netlify.app/> | `#14151b` |
 | 12 | 조은지 | 진어진 | <https://dashing-otter-a50c90.netlify.app/> | `#ffffff` |
 | 13 | 최예린 | 박하얀 | <https://itgil-4u7s3pex.manus.space> | `#f8f4e8` |
-| 14 | 박하얀 | 안이현 | <https://spiffy-sopapillas-778c7d.netlify.app/#lab> | `#f1f2f5` |
+| 14 | 박하얀 | 안이현 | <https://gentle-belekoy-b53864.netlify.app/#home> | `#d2cfc8` |
 | 15 | 이연경 | 윤수아 | <https://monthly-yoonsooah.netlify.app> | `#0a0a0a` |
 | 16 | 문연경 | 국다인 | <https://heroic-naiad-1327f9.netlify.app> | `#200204` |
 
@@ -348,6 +348,7 @@ Scene 01 인트로              Scene 04 내부 (장면 전체가 '문 안으로
 - 측정 방법 (2026-12-15): 각 사이트를 1440×900 화면으로 열어 첫 화면을 캡처하고, **가장 넓게 차지하는 색**을 골랐습니다. 6층(claude.ai)은 앱 내장 브라우저 캡처에서 측정했습니다.
 - 2026-12-17: 시트에서 '링크 재연결 필요: 유'로 표시된 1 · 3 · 8 · 11 · 13층을 처리했습니다. 1 · 8 · 11층은 새 주소로 바꾸고, 다섯 층 모두 같은 방법으로 히어로 색을 다시 쟀습니다. (3층은 main 에서 이미 주소가 바뀌어 있었고, 13층은 주소가 같음)
 - 2026-12-18: 시트 '링크 재연결 필요: 유' 6 · 9 · 12 · 16층 중 주소가 바뀐 6 · 12 · 16층을 새 주소로 바꾸고, 1~16층 히어로 색을 전부 다시 쟀습니다. 채널 차이가 8 이하인 층(스크린샷 압축 오차)은 그대로 두고, 사이트가 바뀐 6층(`#0d1123` → `#fbf0dc`)과 16층(`#f4f2ec` → `#200204`)만 바꿨습니다. 9층은 로딩 화면이 끝난 뒤 화면으로 쟀습니다.
+- 2026-12-18(2차): 시트에서 주소가 바뀐 4 · 7 · 14층을 새 주소로 바꾸고, 1~16층 히어로 색을 다시 쟀습니다. 새 사이트 가운데 14층(`#f1f2f5` → `#d2cfc8`)만 색이 바뀌었고, 4층(어두운 바탕)과 7층(흰 바탕)은 기존 색과 같습니다. 6층은 이번에 분홍빛 바탕 `#faefeb` 42.6% · 크림 `#fbf0dc` 42.2%로 순위가 뒤바뀌었지만 사실상 같은 넓이라 그대로 뒀습니다.
 - 다른 사이트의 화면 색을 실시간으로 읽는 것은 브라우저 보안 규칙(다른 도메인) 때문에 불가능해서, 미리 측정한 값을 `projects.js` 에 적어 둡니다.
 - 우선순위: 층별 `preview` 이미지 > `heroColor` > 기본 문 뒤 이미지(`door-behind.webp`) > 회색 플레이스홀더
 - 코드: `js/elevator.js` `setBehind()` · `startDive()` (`--hero-color`, `--entry-color`), `css/elevator.css` `.door-behind.has-hero-color` · `html.is-entry-fill`
