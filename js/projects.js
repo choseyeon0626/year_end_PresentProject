@@ -3,7 +3,7 @@
    담당: C (구조·통합)
 
    1~16층에 연결되는 개별 웹사이트 정보입니다.
-   기준: 팀 구글 시트(층 · Client · Designer · Link) — 2026-12-15 에 옮겨 적음
+   기준: 팀 구글 시트(층 · Client · Designer · Link) — 2026-12-15 에 옮겨 적음, 2026-12-17 시트 '링크 재연결 필요: 유' 층(1 · 3 · 8 · 11 · 13) 반영
    https://docs.google.com/spreadsheets/d/e/2PACX-1vQdw-EeyeTwhwhw0GibbdAIFJKYVOkuB2gQYHQBxnGFGUKPiZFnJEm6ovISGXM59oyWvLjsfQ5gg4r_/pubhtml
    시트의 링크가 바뀌면 이 파일의 path 도 같이 바꿔 주세요.
 
@@ -29,8 +29,8 @@ const PROJECTS = [
     id: "floor01",
     client: "곽연서",
     designer: "최예린",
-    path: "https://yrdiary.netlify.app/",
-    heroColor: "#fff3f8",
+    path: "https://yrdiarywithnav.netlify.app/", // 2026-12-17 시트 '링크 재연결' 반영
+    heroColor: "#fff1f8", // 2026-12-17 재측정 — 물방울무늬 분홍 바탕
     preview: null,
     confirmed: true,
   },
@@ -50,7 +50,7 @@ const PROJECTS = [
     client: "박지우(여)",
     designer: "최인서",
     path: "https://6b215bb35c8f2c7c7c2cddef--astounding-nougat-faff91.netlify.app/",
-    heroColor: "#fbf7f0",
+    heroColor: "#ded0c2", // 2026-12-17 재측정 — 새 사이트(MOIR) 베이지 바탕
     preview: null,
     confirmed: true,
   },
@@ -99,8 +99,8 @@ const PROJECTS = [
     id: "floor08",
     client: "조세연",
     designer: "조은지",
-    path: "https://reliable-llama-d0a4b4.netlify.app/",
-    heroColor: "#ca151c",
+    path: "https://clever-basbousa-b46b67.netlify.app/", // 2026-12-17 시트 '링크 재연결' 반영
+    heroColor: "#d89488", // 2026-12-17 재측정 — 빨강 · 분홍 체크무늬 식탁보에서 가장 넓은 중간 톤 (진한 빨강 칸은 #b42824)
     preview: null,
     confirmed: true,
   },
@@ -129,8 +129,8 @@ const PROJECTS = [
     id: "floor11",
     client: "강지윤",
     designer: "박지우(남)",
-    path: "https://soft-narwhal-3c7bd8.netlify.app/",
-    heroColor: "#14161b",
+    path: "https://deluxe-brioche-9cf75d.netlify.app/", // 2026-12-17 시트 '링크 재연결' 반영
+    heroColor: "#14151b", // 2026-12-17 재측정 — 어두운 남색 바탕
     preview: null,
     confirmed: true,
   },
@@ -150,7 +150,7 @@ const PROJECTS = [
     client: "최예린",
     designer: "박하얀",
     path: "https://itgil-4u7s3pex.manus.space",
-    heroColor: "#dfe7df",
+    heroColor: "#f8f4e8", // 2026-12-17 재측정 — 크림 바탕 (지도도 같은 크림색)
     preview: null,
     confirmed: true,
   },

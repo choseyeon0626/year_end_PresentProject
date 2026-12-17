@@ -22,7 +22,7 @@
 ### 배포 (GitHub Pages)
 
 - 주소: https://choseyeon0626.github.io/year_end_PresentProject/ (`main` 에 병합되면 자동 배포)
-- **배포 전에 `index.html` 의 버전 값(`?v=…`)을 새 값으로 바꿉니다.** CSS 4곳 · JS 7곳, 모두 같은 값으로 (예: `?v=20261216` → `?v=20261217`, 찾아 바꾸기로 한 번에)
+- **배포 전에 `index.html` 의 버전 값(`?v=…`)을 새 값으로 바꿉니다.** CSS 4곳 · JS 7곳, 모두 같은 값으로 (예: `?v=20261216` → `?v=20261217`, 찾아 바꾸기로 한 번에 · 같은 날 두 번째 배포면 `20261217b` 처럼 뒤에 글자를 붙임)
   - GitHub Pages 는 파일을 브라우저에 10분 동안 저장(캐시)합니다. 값을 그대로 두면 배포 직후 새 `index.html` 과 예전 JS · CSS 가 섞여 **화면이 회색으로 멈출 수 있습니다.**
   - 이미지 · 영상 주소에는 `js/config.js?v=…` 의 값이 자동으로 붙습니다(`common.js` → `utils.versioned`). 같은 이름으로 사진을 바꿔도 예전 사진이 보이지 않습니다.
 - 그래도 예전 화면이 보이면 **Cmd + Shift + R**(Windows: Ctrl + Shift + R)로 강력 새로고침하거나 10분 뒤 다시 엽니다.
@@ -303,19 +303,19 @@ Scene 01 인트로              Scene 04 내부 (장면 전체가 '문 안으로
 
 | 층 | Client | Designer | 링크 | 히어로 색 (`heroColor`) |
 | --- | --- | --- | --- | --- |
-| 1 | 곽연서 | 최예린 | <https://yrdiary.netlify.app/> | `#fff3f8` |
+| 1 | 곽연서 | 최예린 | <https://yrdiarywithnav.netlify.app/> | `#fff1f8` |
 | 2 | 곽연서 | 최예린 | <https://tickle-6honemzh.manus.space/> | `#ffffff` |
-| 3 | 박지우(여) | 최인서 | <https://6b215bb35c8f2c7c7c2cddef--astounding-nougat-faff91.netlify.app/> | `#fbf7f0` |
+| 3 | 박지우(여) | 최인서 | <https://6b215bb35c8f2c7c7c2cddef--astounding-nougat-faff91.netlify.app/> | `#ded0c2` |
 | 4 | 최인서 | 문연경 | <https://bespoke-fenglisu-a29647.netlify.app> | `#0a0d11` |
 | 5 | 진어진 | 곽연서 | <https://ys-08.github.io/2601_Yeonseo-Mzip/> | `#ffffff` |
 | 6 | 국다인 | 이연경 | <https://claude.ai/artifact/P3AuutauiadA9qtDRY6E4S> | `#0d1123` |
 | 7 | 윤수아 | 박지우(여) | <https://silver-gnome-5ecda3.netlify.app> | `#ffffff` |
-| 8 | 조세연 | 조은지 | <https://reliable-llama-d0a4b4.netlify.app/> | `#ca151c` |
+| 8 | 조세연 | 조은지 | <https://clever-basbousa-b46b67.netlify.app/> | `#d89488` |
 | 9 | 박지우(남) | 강지윤 | <https://magenta-cobbler-b7756e.netlify.app/> | `#fafafa` |
 | 10 | 안이현 | 조세연 | <https://choseyeon0626.github.io/2514_project/> | `#faf9f7` |
-| 11 | 강지윤 | 박지우(남) | <https://soft-narwhal-3c7bd8.netlify.app/> | `#14161b` |
+| 11 | 강지윤 | 박지우(남) | <https://deluxe-brioche-9cf75d.netlify.app/> | `#14151b` |
 | 12 | 조은지 | 진어진 | <https://courageous-mochi-b41283.netlify.app/> | `#ffffff` |
-| 13 | 최예린 | 박하얀 | <https://itgil-4u7s3pex.manus.space> | `#dfe7df` |
+| 13 | 최예린 | 박하얀 | <https://itgil-4u7s3pex.manus.space> | `#f8f4e8` |
 | 14 | 박하얀 | 안이현 | <https://spiffy-sopapillas-778c7d.netlify.app/#lab> | `#f1f2f5` |
 | 15 | 이연경 | 윤수아 | <https://monthly-yoonsooah.netlify.app> | `#0a0a0a` |
 | 16 | 문연경 | 국다인 | <https://ariadne-zzp9iftd.manus.space/> | `#f4f2ec` |
@@ -346,6 +346,7 @@ Scene 01 인트로              Scene 04 내부 (장면 전체가 '문 안으로
 층을 누르면 문 뒤 공간이 **그 층 사이트의 첫 화면(히어로) 색**으로 보이고, 문 안으로 빨려 들어가는 마지막 페이드에서 화면 전체(레터박스 포함)가 같은 색으로 채워진 뒤 그 사이트로 넘어갑니다.
 
 - 측정 방법 (2026-12-15): 각 사이트를 1440×900 화면으로 열어 첫 화면을 캡처하고, **가장 넓게 차지하는 색**을 골랐습니다. 6층(claude.ai)은 앱 내장 브라우저 캡처에서 측정했습니다.
+- 2026-12-17: 시트에서 '링크 재연결 필요: 유'로 표시된 1 · 3 · 8 · 11 · 13층을 처리했습니다. 1 · 8 · 11층은 새 주소로 바꾸고, 다섯 층 모두 같은 방법으로 히어로 색을 다시 쟀습니다. (3층은 main 에서 이미 주소가 바뀌어 있었고, 13층은 주소가 같음)
 - 다른 사이트의 화면 색을 실시간으로 읽는 것은 브라우저 보안 규칙(다른 도메인) 때문에 불가능해서, 미리 측정한 값을 `projects.js` 에 적어 둡니다.
 - 우선순위: 층별 `preview` 이미지 > `heroColor` > 기본 문 뒤 이미지(`door-behind.webp`) > 회색 플레이스홀더
 - 코드: `js/elevator.js` `setBehind()` · `startDive()` (`--hero-color`, `--entry-color`), `css/elevator.css` `.door-behind.has-hero-color` · `html.is-entry-fill`
@@ -490,7 +491,7 @@ YEPP.registerTransition('entrance', async ({ fromEl, toEl }) => {
 - 인트로 영상의 소리: 지금은 음소거 재생. 소리를 내려면 사용자가 한 번 클릭한 뒤에 켜야 함(브라우저 규칙) → 필요 여부 결정
 - 인트로 영상 오른쪽 아래에 생성 도구 워터마크(✦)가 보이는 구간이 있음 → 최종 영상에서 제거 필요 (코드로 가리지 않음)
 - 문 뒤 공간은 지금 층별 히어로 색으로 채움. 사이트 디자인이 바뀌면 `heroColor` 를 다시 측정해야 함
-- 히어로 색이 애매한 층: 3층(크림 배경 vs 흰 표), 7층(흰 바탕 vs 왼쪽 연한 하늘색 히어로), 9층(위쪽 그라데이션 띠 vs 거의 흰 바탕), 13층(왼쪽 크림 vs 오른쪽 연두) → 지금은 첫 화면에서 가장 넓은 색을 씀. 다른 색을 원하면 `heroColor` 만 바꾸면 됨
+- 히어로 색이 애매한 층: 7층(흰 바탕 vs 왼쪽 연한 하늘색 히어로), 9층(위쪽 그라데이션 띠 vs 거의 흰 바탕), 8층(빨강 · 분홍 체크무늬 — 가장 넓은 중간 톤 `#d89488`, 진한 빨강 칸은 `#b42824`) → 지금은 첫 화면에서 가장 넓은 색을 씀. 다른 색을 원하면 `heroColor` 만 바꾸면 됨
 - 선택한 버튼의 활성 이미지에는 숫자가 없어, 선택 순간 사진 속 층 숫자가 가려짐 → 숫자가 있는 활성 이미지 또는 빛나는 테두리만 있는 이미지가 필요한지 결정
 - 문 열림 연출: 지금은 문 이미지 두 짝을 코드로 좌우로 밀어 열고, 이어서 문 중심으로 확대(카메라 전진)함. 이후 규칙 문서(문을 코드로 움직이지 않고 문 쪽 확대 → 전환 영상 → 영상 종료 후 이동)로 바꿀지 결정. 전환 영상이 오면 적용 가능
 - 문 이미지(`door.webp`) 오른쪽 아래에 생성 도구 워터마크(✦)가 보임 → 최종 리소스에서 제거 필요 (내부 사진은 새 파일에서 제거됨)
