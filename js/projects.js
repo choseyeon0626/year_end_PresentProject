@@ -3,7 +3,7 @@
    담당: C (구조·통합)
 
    1~16층에 연결되는 개별 웹사이트 정보입니다.
-   기준: 팀 구글 시트(층 · Client · Designer · Link) — 2026-12-15 에 옮겨 적음, 2026-12-17 시트 '링크 재연결 필요: 유' 층(1 · 3 · 8 · 11 · 13) 반영
+   기준: 팀 구글 시트(층 · Client · Designer · Link) — 2026-12-15 에 옮겨 적음, 2026-12-17 시트 '링크 재연결 필요: 유' 층(1 · 3 · 8 · 11 · 13) 반영, 2026-12-18 6 · 12 · 16층 링크 재연결 · 전 층 히어로 색 재측정
    https://docs.google.com/spreadsheets/d/e/2PACX-1vQdw-EeyeTwhwhw0GibbdAIFJKYVOkuB2gQYHQBxnGFGUKPiZFnJEm6ovISGXM59oyWvLjsfQ5gg4r_/pubhtml
    시트의 링크가 바뀌면 이 파일의 path 도 같이 바꿔 주세요.
 
@@ -79,8 +79,8 @@ const PROJECTS = [
     id: "floor06",
     client: "국다인",
     designer: "이연경",
-    path: "https://claude.ai/artifact/P3AuutauiadA9qtDRY6E4S",
-    heroColor: "#0d1123",
+    path: "https://lucent-melomakarona-b1bfcb.netlify.app/#scrapbook", // 2026-12-18 시트 '링크 재연결' 반영
+    heroColor: "#fbf0dc", // 2026-12-18 재측정 — 새 사이트(달달상점) 스크랩북 크림 바탕 (분홍빛 바탕 #faefeb 와 거의 같은 넓이)
     preview: null,
     confirmed: true,
   },
@@ -139,7 +139,7 @@ const PROJECTS = [
     id: "floor12",
     client: "조은지",
     designer: "진어진",
-    path: "https://courageous-mochi-b41283.netlify.app/",
+    path: "https://dashing-otter-a50c90.netlify.app/", // 2026-12-18 시트 '링크 재연결' 반영
     heroColor: "#ffffff",
     preview: null,
     confirmed: true,
@@ -179,8 +179,8 @@ const PROJECTS = [
     id: "floor16",
     client: "문연경",
     designer: "국다인",
-    path: "https://ariadne-zzp9iftd.manus.space/",
-    heroColor: "#f4f2ec",
+    path: "https://heroic-naiad-1327f9.netlify.app", // 2026-12-18 시트 '링크 재연결' 반영
+    heroColor: "#200204", // 2026-12-18 재측정 — 새 사이트(ARIADNE) 빨간 커튼의 어두운 주름 (밝은 빨강 칸은 #ac120c)
     preview: null,
     confirmed: true,
   },
