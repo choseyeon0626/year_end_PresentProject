@@ -305,7 +305,7 @@ Scene 01 인트로              Scene 04 내부 (장면 전체가 '문 안으로
 | --- | --- | --- | --- | --- |
 | 1 | 곽연서 | 최예린 | <https://yrdiary.netlify.app/> | `#fff3f8` |
 | 2 | 곽연서 | 최예린 | <https://tickle-6honemzh.manus.space/> | `#ffffff` |
-| 3 | 박지우(여) | 최인서 | <https://candid-gaufre-4bc56c.netlify.app> | `#fbf7f0` |
+| 3 | 박지우(여) | 최인서 | <https://6b215bb35c8f2c7c7c2cddef--astounding-nougat-faff91.netlify.app/> | `#fbf7f0` |
 | 4 | 최인서 | 문연경 | <https://bespoke-fenglisu-a29647.netlify.app> | `#0a0d11` |
 | 5 | 진어진 | 곽연서 | <https://ys-08.github.io/2601_Yeonseo-Mzip/> | `#ffffff` |
 | 6 | 국다인 | 이연경 | <https://claude.ai/artifact/P3AuutauiadA9qtDRY6E4S> | `#0d1123` |

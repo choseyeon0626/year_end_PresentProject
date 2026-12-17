@@ -15,9 +15,9 @@
    ========================================================================= */
 
 (function () {
-  'use strict';
+  "use strict";
 
-  const opts = (typeof CONFIG !== 'undefined' && CONFIG.sparkle) || {};
+  const opts = (typeof CONFIG !== "undefined" && CONFIG.sparkle) || {};
   if (!opts.enabled) return;
 
   const range = (pair, fallback) => (Array.isArray(pair) && pair.length === 2 ? pair : fallback);
@@ -36,12 +36,12 @@
   const FOLLOW = opts.follow ?? 0.05;
   const STRENGTH = opts.strength ?? 1.5;
   const COLORS = Object.assign(
-    { core: 'rgb(253, 250, 226)', yellow: 'rgb(255, 214, 64)', deep: 'rgb(240, 178, 63)' },
+    { core: "rgb(253, 250, 226)", yellow: "rgb(255, 214, 64)", deep: "rgb(240, 178, 63)" },
     opts.colors || {}
   );
-  const GLOW = 3.5; //        점 입자의 빛 번짐 반지름 = 입자 크기 × 3.5
-  const IDLE_GAP = 120; //    이 시간(ms) 넘게 멈췄다 다시 움직이면 멈춘 자리부터 잇지 않음
-  const QUICK_FADE = 220; //  층 버튼을 눌렀을 때 남은 입자가 사라지는 시간 (ms)
+  const GLOW = 3.5; // 점 입자의 빛 번짐 반지름 = 입자 크기 × 3.5
+  const IDLE_GAP = 120; // 이 시간(ms) 넘게 멈췄다 다시 움직이면 멈춘 자리부터 잇지 않음
+  const QUICK_FADE = 220; // 층 버튼을 눌렀을 때 남은 입자가 사라지는 시간 (ms)
 
   const rand = (min, max) => min + Math.random() * (max - min);
   const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(Math.PI * 2 * Math.random());
@@ -52,7 +52,7 @@
      입자 모양 (한 번만 그려 두고 크기만 바꿔 찍음)
      --------------------------------------------------------------------- */
   function makeCanvas(size) {
-    const c = document.createElement('canvas');
+    const c = document.createElement("canvas");
     c.width = c.height = size;
     return c;
   }
@@ -61,13 +61,13 @@
   function makeDot(center, mid, edge) {
     const size = 64;
     const c = makeCanvas(size);
-    const g = c.getContext('2d');
+    const g = c.getContext("2d");
     const m = size / 2;
     const grad = g.createRadialGradient(m, m, 0, m, m, m);
     grad.addColorStop(0, withAlpha(center, 1));
     grad.addColorStop(0.1, withAlpha(mid, 1));
     grad.addColorStop(0.26, withAlpha(mid, 0.95)); // 여기까지가 입자 크기 (가운데만 진하게)
-    grad.addColorStop(0.4, withAlpha(edge, 0.22)); //  번짐은 짧게 → 또렷하고 고운 점
+    grad.addColorStop(0.4, withAlpha(edge, 0.22)); // 번짐은 짧게 → 또렷하고 고운 점
     grad.addColorStop(0.65, withAlpha(edge, 0.04));
     grad.addColorStop(1, withAlpha(edge, 0));
     g.fillStyle = grad;
@@ -79,7 +79,7 @@
   function makeStar(center, mid, edge) {
     const size = 128;
     const c = makeCanvas(size);
-    const g = c.getContext('2d');
+    const g = c.getContext("2d");
     const m = size / 2;
 
     const glow = g.createRadialGradient(m, m, 0, m, m, m * 0.42);
@@ -89,7 +89,7 @@
     g.fillStyle = glow;
     g.fillRect(0, 0, size, size);
 
-    const tip = m * 0.98; //  꼭짓점까지 거리
+    const tip = m * 0.98; // 꼭짓점까지 거리
     const waist = m * 0.09; // 오목한 정도 (작을수록 가는 빛줄기)
     g.beginPath();
     g.moveTo(m, m - tip);
@@ -110,19 +110,19 @@
   }
 
   const SPRITES = {
-    dot: makeDot(COLORS.core, COLORS.yellow, COLORS.deep), //    밝은 노랑 (대부분)
-    deep: makeDot(COLORS.yellow, COLORS.deep, COLORS.deep), //   짙은 금빛
-    star: makeStar(COLORS.core, COLORS.yellow, COLORS.deep), //  4각별
+    dot: makeDot(COLORS.core, COLORS.yellow, COLORS.deep), // 밝은 노랑 (대부분)
+    deep: makeDot(COLORS.yellow, COLORS.deep, COLORS.deep), // 짙은 금빛
+    star: makeStar(COLORS.core, COLORS.yellow, COLORS.deep), // 4각별
   };
 
   /* ---------------------------------------------------------------------
      캔버스
      --------------------------------------------------------------------- */
-  const canvas = document.createElement('canvas');
-  canvas.className = 'sparkle-layer';
-  canvas.setAttribute('aria-hidden', 'true');
+  const canvas = document.createElement("canvas");
+  canvas.className = "sparkle-layer";
+  canvas.setAttribute("aria-hidden", "true");
   document.body.appendChild(canvas);
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext("2d");
 
   let dpr = 1;
 
@@ -132,7 +132,7 @@
     canvas.height = Math.round(window.innerHeight * dpr);
   }
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener("resize", resize);
 
   /* ---------------------------------------------------------------------
      입자
@@ -142,8 +142,8 @@
   let rafId = 0;
   let lastFrame = 0;
   let paused = false; // 층 버튼을 누른 뒤 ~ 엘리베이터 내부로 돌아올 때까지
-  let last = null; //    직전 마우스 위치 { x, y, t }
-  let carry = 0; //      소수점 아래로 남은 생성 수 (천천히 움직여도 조금씩 생기도록)
+  let last = null; // 직전 마우스 위치 { x, y, t }
+  let carry = 0; // 소수점 아래로 남은 생성 수 (천천히 움직여도 조금씩 생기도록)
 
   function spawn(x, y, vx, vy) {
     if (particles.length >= MAX_PARTICLES) particles.shift();
@@ -167,7 +167,7 @@
       sprite: isStar ? SPRITES.star : Math.random() < 0.5 ? SPRITES.dot : SPRITES.deep,
       rot: rand(-0.3, 0.3),
       spin: rand(-0.0015, 0.0015), // 별이 천천히 도는 속도 (rad/ms)
-      twinkle: rand(0.01, 0.028), //  반짝임 속도 (rad/ms)
+      twinkle: rand(0.01, 0.028), // 반짝임 속도 (rad/ms)
       phase: Math.random() * Math.PI * 2,
     });
   }
@@ -182,7 +182,7 @@
     lastFrame = now;
 
     clearCanvas();
-    ctx.globalCompositeOperation = 'lighter'; // 빛이 겹치면 더 밝아지도록 (가운데가 더 진해짐)
+    ctx.globalCompositeOperation = "lighter"; // 빛이 겹치면 더 밝아지도록 (가운데가 더 진해짐)
 
     for (let i = particles.length - 1; i >= 0; i -= 1) {
       const p = particles[i];
@@ -252,7 +252,7 @@
      마우스
      --------------------------------------------------------------------- */
   function onMove(e) {
-    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
     const now = performance.now();
     const x = e.clientX;
     const y = e.clientY;
@@ -286,17 +286,17 @@
     start();
   }
 
-  window.addEventListener('pointermove', onMove, { passive: true });
-  document.addEventListener('pointerleave', () => {
+  window.addEventListener("pointermove", onMove, { passive: true });
+  document.addEventListener("pointerleave", () => {
     last = null;
   });
-  window.addEventListener('blur', () => {
+  window.addEventListener("blur", () => {
     last = null;
   });
 
   // 다른 사이트로 떠날 때: 그리던 것을 모두 정리 (뒤로 가기로 캐시된 페이지가 돌아와도 멈춘 채 남지 않도록)
-  window.addEventListener('pagehide', clearAll);
-  window.addEventListener('pageshow', (e) => {
+  window.addEventListener("pagehide", clearAll);
+  window.addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
     paused = false;
     clearAll();
@@ -305,18 +305,18 @@
 
   if (window.YEPP && YEPP.events) {
     // 층 버튼을 누르면 입자를 거두고, 문 안으로 들어가는 동안은 만들지 않음
-    YEPP.events.on('floorselect', () => {
+    YEPP.events.on("floorselect", () => {
       paused = true;
       last = null;
       fadeOutAll();
     });
     // 장면을 처음 상태로 되돌릴 때(엘리베이터 내부 복귀 · 뒤로 가기 복원 등) 다시 켬
-    YEPP.events.on('reset', () => {
+    YEPP.events.on("reset", () => {
       paused = false;
       clearAll();
     });
     // '동작 줄이기'가 켜지면 남은 입자도 바로 지움
-    YEPP.events.on('motionchange', () => {
+    YEPP.events.on("motionchange", () => {
       if (reduced()) clearAll();
     });
   }
