@@ -3,7 +3,7 @@
    담당: C (구조·통합)
 
    1~16층에 연결되는 개별 웹사이트 정보입니다.
-   기준: 팀 구글 시트(층 · Client · Designer · Link) — 2026-12-15 에 옮겨 적음, 2026-12-17 시트 '링크 재연결 필요: 유' 층(1 · 3 · 8 · 11 · 13) 반영, 2026-12-18 6 · 12 · 16층 링크 재연결 · 전 층 히어로 색 재측정
+   기준: 팀 구글 시트(층 · Client · Designer · Link) — 2026-12-15 에 옮겨 적음, 2026-12-17 시트 '링크 재연결 필요: 유' 층(1 · 3 · 8 · 11 · 13) 반영, 2026-12-18 4 · 6 · 7 · 12 · 14 · 16층 링크 재연결 · 전 층 히어로 색 재측정
    https://docs.google.com/spreadsheets/d/e/2PACX-1vQdw-EeyeTwhwhw0GibbdAIFJKYVOkuB2gQYHQBxnGFGUKPiZFnJEm6ovISGXM59oyWvLjsfQ5gg4r_/pubhtml
    시트의 링크가 바뀌면 이 파일의 path 도 같이 바꿔 주세요.
 
@@ -59,7 +59,7 @@ const PROJECTS = [
     id: "floor04",
     client: "최인서",
     designer: "문연경",
-    path: "https://bespoke-fenglisu-a29647.netlify.app",
+    path: "https://stellular-hotteok-3c5d89.netlify.app", // 2026-12-18 시트 '링크 재연결' 반영
     heroColor: "#0a0d11",
     preview: null,
     confirmed: true,
@@ -89,7 +89,7 @@ const PROJECTS = [
     id: "floor07",
     client: "윤수아",
     designer: "박지우(여)",
-    path: "https://silver-gnome-5ecda3.netlify.app",
+    path: "https://incomparable-strudel-524218.netlify.app", // 2026-12-18 시트 '링크 재연결' 반영
     heroColor: "#ffffff",
     preview: null,
     confirmed: true,
@@ -159,8 +159,8 @@ const PROJECTS = [
     id: "floor14",
     client: "박하얀",
     designer: "안이현",
-    path: "https://spiffy-sopapillas-778c7d.netlify.app/#lab",
-    heroColor: "#f1f2f5",
+    path: "https://gentle-belekoy-b53864.netlify.app/#home", // 2026-12-18 시트 '링크 재연결' 반영
+    heroColor: "#d2cfc8", // 2026-12-18 재측정 — 새 사이트(FITME) 마네킹 사진 배경의 회베이지
     preview: null,
     confirmed: true,
   },
