@@ -72,6 +72,27 @@
   const MEDIA_STATES = ["is-loaded", "is-fallback", "is-missing"];
   const basename = (path) => (path ? String(path).split("/").pop() : "");
 
+  /**
+   * 배포 버전 — index.html 의 <script src="js/config.js?v=…"> 에 적은 값
+   * 이미지 · 영상 주소에도 같은 값을 붙여, 배포 직후 브라우저에 남아 있던 예전 파일과 섞이지 않게 합니다.
+   * (GitHub Pages 는 파일을 10분 동안 캐시하므로, 같은 이름으로 교체한 사진이 예전 것으로 보일 수 있음)
+   * 화면 표시용 경로(dataset.mediaSrc · 개발 모드 라벨)에는 붙이지 않습니다.
+   */
+  const ASSET_VERSION = (() => {
+    const script = qs('script[src*="js/config.js"]');
+    if (!script) return "";
+    try {
+      return new URL(script.src, location.href).searchParams.get("v") || "";
+    } catch (e) {
+      return "";
+    }
+  })();
+
+  function versioned(src) {
+    if (!src || !ASSET_VERSION) return src;
+    return `${src}${String(src).includes("?") ? "&" : "?"}v=${encodeURIComponent(ASSET_VERSION)}`;
+  }
+
   function setMediaState(el, state, src) {
     el.classList.remove(...MEDIA_STATES);
     if (state) el.classList.add(`is-${state}`);
@@ -92,7 +113,7 @@
           const img = new Image();
           img.onload = () => resolve(true);
           img.onerror = () => resolve(false);
-          img.src = src;
+          img.src = versioned(src);
         }),
       );
     }
@@ -147,7 +168,7 @@
           video.hidden = true;
           probeImage(opts.poster).then((ok) => {
             if (ok && fallbackImg) {
-              fallbackImg.src = opts.poster;
+              fallbackImg.src = versioned(opts.poster);
               fallbackImg.hidden = false;
               done("fallback", opts.poster);
             } else {
@@ -160,15 +181,15 @@
         video.addEventListener("error", onError);
         video.muted = true;
         video.defaultMuted = true;
-        if (opts.poster) video.poster = opts.poster;
-        video.src = src;
+        if (opts.poster) video.poster = versioned(opts.poster);
+        video.src = versioned(src);
         return;
       }
 
       if (img) {
         img.onload = () => done("loaded", src);
         img.onerror = () => done("missing", src);
-        img.src = src;
+        img.src = versioned(src);
         return;
       }
 
@@ -359,6 +380,7 @@
       applyRect,
       probeImage,
       bindMedia,
+      versioned,
       waitForTransition,
       withoutTransition,
       isRelativePath,

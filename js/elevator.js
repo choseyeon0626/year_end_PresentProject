@@ -122,7 +122,7 @@
       img.addEventListener("error", () => {
         cover.hidden = true;
       });
-      img.src = src;
+      img.src = utils.versioned(src);
       cover.appendChild(img);
       frag.appendChild(cover);
 
@@ -189,8 +189,8 @@
       dom.lights.classList.toggle("has-active-image", hasActive);
       floors.forEach(({ light }) => {
         const [imgDefault, imgActive] = light.querySelectorAll("img");
-        if (hasDefault) imgDefault.src = assets.buttonDefault;
-        if (hasActive) imgActive.src = assets.buttonActive;
+        if (hasDefault) imgDefault.src = utils.versioned(assets.buttonDefault);
+        if (hasActive) imgActive.src = utils.versioned(assets.buttonActive);
       });
       events.emit("buttonimages", { hasDefault, hasActive });
     });
